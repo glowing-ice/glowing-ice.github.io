@@ -1,0 +1,96 @@
+# Glowing Ice
+
+Page transitions for SvelteKit, chosen by rules. The page you leave and the page you reach share
+the screen for one transition, and your rules say which one plays.
+
+Guide, rules by example and a demo: https://glowing-ice.github.io/
+
+## Install
+
+Glowing Ice goes to npm once SvelteKit takes two changes (see [Known limits](#known-limits)). Until
+then, install it from GitHub:
+
+```bash
+npm install github:glowing-ice/glowing-ice.github.io#package
+```
+
+It needs SvelteKit 3 and Svelte 5.
+
+## Use
+
+Put `GlowingIce` around a layout's children, and list your rules:
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script>
+	import { GlowingIce } from 'glowing-ice';
+	import rules from './transitionRules.js';
+
+	let { children } = $props();
+</script>
+
+<GlowingIce {rules}>
+	{@render children()}
+</GlowingIce>
+```
+
+```js
+// src/routes/transitionRules.js
+import { fade, fly } from 'svelte/transition';
+
+export default [
+	// Tried in order: the first rule that matches wins.
+	{
+		toRouteId: '/blog/[slug]',
+		intro: { function: fly, params: { y: 24, duration: 300 } }
+	},
+	// No conditions, so it matches anything: a fallback, last.
+	{ transition: { function: fade, params: { duration: 200 } } }
+];
+```
+
+- **Rules** match a navigation by type, direction, the route ids it leaves and reaches, or any
+  test of your own (`when`), and play any Svelte transition.
+- **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
+  deepest instance whose layout holds both pages.
+- **`scroll`** gives each page a stage of its own to scroll on, so neither page jumps, and back and
+  forward return to where you were.
+- **`glowing-ice/transitions`** has three to start with: `thaw`, `grow` (a page grows out of the
+  tile that leads to it) and `sink`.
+- Under `prefers-reduced-motion: reduce`, and after a swipe the browser animated itself, pages
+  swap at once.
+
+## Known limits
+
+In browsers without the Navigation API (Safari before 26.2, Firefox before 147), `scroll` keeps
+places with SvelteKit's `snapshot`. Until SvelteKit takes
+[#18049](https://github.com/sveltejs/kit/pull/18049) and
+[#18046](https://github.com/sveltejs/kit/pull/18046), `grow` can't find a tile that was scrolled to
+when going back there, and a step back across a `#heading` link doesn't return to its place.
+
+## Develop
+
+```bash
+bun install
+bun run dev        # the docs and the demo
+bun run lint
+bun run check
+bun run test:unit
+bun run test:e2e   # builds the site, then Chromium, WebKit and Firefox
+bun run prepack    # dist/, as npm gets it
+```
+
+The library is in `src/lib`, the site in `src/routes`. A push to `main` publishes the site.
+
+The `package` branch holds the built package, for installs from GitHub. After a change to the
+library is committed, refresh it and push it:
+
+```bash
+scripts/package-branch.sh
+git push origin package
+```
+
+## Licence
+
+MIT. The site's typefaces, Archivo and Martian Mono, are under the SIL Open Font License, beside
+the font files in `src/routes/(docs)/fonts`.

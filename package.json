@@ -1,0 +1,46 @@
+{
+	"name": "glowing-ice",
+	"version": "0.1.0",
+	"description": "Page transitions for SvelteKit, chosen by rules",
+	"license": "MIT",
+	"author": "Andriy Tyurnikov (https://andriytyurnikov.me)",
+	"homepage": "https://glowing-ice.github.io/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/glowing-ice/glowing-ice.github.io.git"
+	},
+	"keywords": [
+		"svelte",
+		"sveltekit",
+		"page-transitions",
+		"transitions",
+		"navigation"
+	],
+	"type": "module",
+	"files": [
+		"dist",
+		"!dist/**/*.spec.*"
+	],
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./transitions": {
+			"types": "./dist/transitions.d.ts",
+			"default": "./dist/transitions.js"
+		}
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"peerDependencies": {
+		"@sveltejs/kit": "^3.0.0",
+		"svelte": "^5.57.1"
+	}
+}
