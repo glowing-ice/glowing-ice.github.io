@@ -2,7 +2,7 @@
 
 /* The guide */
 
-export const INSTALL = `npm install glowing-ice`;
+export const INSTALL = `npm install github:glowing-ice/glowing-ice.github.io#package`;
 
 export const LAYOUT = `<script>
 	import { GlowingIce } from 'glowing-ice';

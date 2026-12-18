@@ -32,10 +32,10 @@
 
 /**
  * @typedef {object} Rule
- * @property {NavigationType | NavigationType[]} [withType] Navigation types it is for.
+ * @property {NavigationType | readonly NavigationType[]} [withType] Navigation types it is for.
  * @property {Direction} [direction] 'forward' or 'back'.
- * @property {string | string[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
- * @property {string | string[]} [toRouteId] Route ids it reaches.
+ * @property {string | readonly string[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
+ * @property {string | readonly string[]} [toRouteId] Route ids it reaches.
  * @property {(passage: Passage) => boolean} [when] Any other test: params, URLs, the time of day.
  * @property {TransitionSpec} [transition] Plays both ways: the new page in, the old page out.
  * @property {TransitionSpec} [intro] The new page's way in (overrides `transition`).
@@ -64,7 +64,7 @@ export function passageOf({ type, delta, from, to }) {
 /**
  * The first rule that matches the passage, if any.
  * @template {Rule} R
- * @param {R[]} rules
+ * @param {readonly R[]} rules
  * @param {Passage} passage
  * @returns {R | undefined}
  */
@@ -114,7 +114,7 @@ export function checkRule(rule, passage) {
 
 /**
  * @template T
- * @param {T | T[] | undefined} expected
+ * @param {T | readonly T[] | undefined} expected
  * @param {T | null | undefined} actual
  */
 function oneOf(expected, actual) {

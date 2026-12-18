@@ -35,7 +35,7 @@
 	/**
 	 * @type {{
 	 *   children: import('svelte').Snippet,
-	 *   rules?: Rule[],
+	 *   rules?: readonly Rule[],
 	 *   scope?: string,
 	 *   scroll?: boolean,
 	 *   debug?: boolean
