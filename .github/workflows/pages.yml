@@ -1,7 +1,7 @@
 name: Pages
 
-# Builds the static site and publishes it to https://glowing-ice.github.io/ on every
-# push to main. The repository's Pages source must be set to GitHub Actions.
+# Tests every push to main, and publishes the static site to https://glowing-ice.github.io/
+# once they pass. The repository's Pages source must be set to GitHub Actions.
 
 on:
   push:
@@ -10,35 +10,43 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# One deployment at a time, and a running one finishes rather than being cut off.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: ci
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: build
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One deployment at a time, and a running one finishes rather than being cut off.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
