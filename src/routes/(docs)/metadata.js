@@ -1,0 +1,38 @@
+/*
+ * The docs' titles and descriptions, by route id beneath the docs' own (place.js): '' is the
+ * guide. Whatever app the docs stand in renders them in its head.
+ */
+
+/** @type {Record<string, { title: string, description: string }>} */
+export const METADATA = {
+	'': {
+		title: 'Glowing Ice — Page Transitions for SvelteKit, Chosen by Rules',
+		description:
+			'Glowing Ice plays a transition between the page you leave and the page you reach, picked by rules: nested layouts, scrolling pages, back and forward, and reduced motion.'
+	},
+	'/rules': {
+		title: 'Glowing Ice — Rules, by Example',
+		description:
+			'One photo journal’s transition rules, tried live in a matcher and taken apart a condition at a time: routes, navigation type, direction, when(), order, in and out, and hooks.'
+	},
+	'/scope': {
+		title: 'Glowing Ice — Scope: Nested Layouts, One Animation',
+		description:
+			'How nested Glowing Ice instances share the work: the deepest one whose layout holds both pages plays the navigation, mapped live on an app that nests four.'
+	},
+	'/scroll': {
+		title: 'Glowing Ice — Scroll: Pages That Keep Their Place',
+		description:
+			'Why pages jump when the document scrolls during a transition, shown side by side, and how a stage of their own lets each page keep its place, back and forward included.'
+	},
+	'/demo': {
+		title: 'Glowing Ice — Demo: Five Forms of Sea Ice',
+		description:
+			'From frazil to floe: each form grows out of its tile, slides to the next, and shrinks back on the way out, while a strip names the rule that played.'
+	},
+	'/demo/[stage]': {
+		title: 'Glowing Ice — Demo: Sea Ice, Form by Form',
+		description:
+			'One form of new sea ice, from the Glowing Ice demo: step through them by link, arrow keys or the browser’s buttons, and see which rule plays each passage.'
+	}
+};

@@ -1,0 +1,17 @@
+/*
+ * Glowing Ice: page transitions for SvelteKit, chosen by rules.
+ *
+ * The way in: import from here, not from the files beside it. The transitions it comes with
+ * have an entry of their own (transitions.js), so an app that brings its own doesn't load
+ * them.
+ */
+export { default as GlowingIce } from './GlowingIce.svelte';
+export { checkRule, matchRule, passageOf, within } from './rules.js';
+
+/**
+ * @typedef {import('./rules.js').Rule} Rule
+ * @typedef {import('./rules.js').Passage} Passage
+ * @typedef {import('./rules.js').TransitionSpec} TransitionSpec
+ * @typedef {import('./rules.js').Direction} Direction
+ * @typedef {import('./rules.js').Check} Check
+ */

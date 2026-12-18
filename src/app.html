@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			// The device tier (routes/app.css), read from the screen turned to the window's
+			// orientation, before the first paint. Browser zoom shrinks the window but not the
+			// screen, so zoom enlarges the page instead of dropping a tier. Without this script
+			// the tier follows the window.
+			(() => {
+				const root = document.documentElement;
+				const tier = () => {
+					const [short, long] = [screen.width, screen.height].sort((a, b) => a - b);
+					const landscape = innerWidth > innerHeight;
+					const width = landscape ? long : short;
+					const height = landscape ? short : long;
+					root.dataset.tier =
+						width >= 2049
+							? 'desktop-4k'
+							: width >= 1537
+								? 'desktop'
+								: width >= 1200
+									? 'laptop'
+									: width >= 507 && height >= 507
+										? 'tablet'
+										: 'mobile';
+				};
+				tier();
+				addEventListener('resize', tier);
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

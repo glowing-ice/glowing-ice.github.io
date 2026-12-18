@@ -1,0 +1,57 @@
+/*
+ * The page the docs stand on. rem is an angular unit: the root size follows the device tier,
+ * so 1rem is about the same angle at each tier's viewing distance. app.html sets the tier
+ * from the screen; the media queries read the window, for when its script doesn't run.
+ */
+:root {
+	font-size: 16px;
+	background: #f1f8fa;
+}
+
+@media (min-width: 507px) and (min-height: 507px) {
+	:root {
+		font-size: 20px;
+	}
+}
+
+@media (min-width: 1200px) {
+	:root {
+		font-size: 24px;
+	}
+}
+
+@media (min-width: 1537px) {
+	:root {
+		font-size: 28px;
+	}
+}
+
+@media (min-width: 2049px) {
+	:root {
+		font-size: 32px;
+	}
+}
+
+:root[data-tier='mobile'] {
+	font-size: 16px;
+}
+
+:root[data-tier='tablet'] {
+	font-size: 20px;
+}
+
+:root[data-tier='laptop'] {
+	font-size: 24px;
+}
+
+:root[data-tier='desktop'] {
+	font-size: 28px;
+}
+
+:root[data-tier='desktop-4k'] {
+	font-size: 32px;
+}
+
+body {
+	margin: 0;
+}

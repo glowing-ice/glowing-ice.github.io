@@ -1,0 +1,61 @@
+/*
+ * The reset the docs are drawn on, so they look the same in an app with a reset of its own
+ * or none. It holds inside `.ice` only, and has no specificity: any rule of the docs wins.
+ */
+:where(.ice, .ice *),
+:where(.ice, .ice *)::before,
+:where(.ice, .ice *)::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+	border: 0 solid;
+}
+
+:where(.ice) {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	-webkit-tap-highlight-color: transparent;
+	tab-size: 4;
+}
+
+:where(.ice) :where(h1, h2, h3) {
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+:where(.ice) :where(a) {
+	color: inherit;
+}
+
+:where(.ice) :where(strong) {
+	font-weight: bolder;
+}
+
+/* Code inside a panel takes the panel's face (.gi-code). */
+:where(.ice) :where(code, pre) {
+	font-family: inherit;
+	font-size: 1em;
+}
+
+:where(.ice) :where(ol, ul) {
+	list-style: none;
+}
+
+:where(.ice) :where(table) {
+	border-color: inherit;
+	border-collapse: collapse;
+	text-indent: 0;
+}
+
+:where(.ice) :where(svg) {
+	display: block;
+	vertical-align: middle;
+}
+
+:where(.ice) :where(button, input) {
+	border-radius: 0;
+	background-color: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+}

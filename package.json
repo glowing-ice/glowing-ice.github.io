@@ -1,0 +1,80 @@
+{
+	"name": "glowing-ice",
+	"version": "0.1.0",
+	"description": "Page transitions for SvelteKit, chosen by rules",
+	"license": "MIT",
+	"author": "Andriy Tyurnikov (https://andriytyurnikov.me)",
+	"homepage": "https://glowing-ice.github.io/",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/glowing-ice/glowing-ice.github.io.git"
+	},
+	"keywords": [
+		"svelte",
+		"sveltekit",
+		"page-transitions",
+		"transitions",
+		"navigation"
+	],
+	"type": "module",
+	"files": [
+		"dist",
+		"!dist/**/*.spec.*"
+	],
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./transitions": {
+			"types": "./dist/transitions.d.ts",
+			"default": "./dist/transitions.js"
+		}
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"prepack": "svelte-kit sync && svelte-package && publint",
+		"format": "prettier --write .",
+		"lint": "prettier --check . && eslint .",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./jsconfig.json",
+		"test:unit": "vitest",
+		"test": "bun run test:unit -- --run && bun run test:e2e",
+		"test:e2e": "playwright test"
+	},
+	"peerDependencies": {
+		"@sveltejs/kit": "^3.0.0",
+		"svelte": "^5.57.1"
+	},
+	"devDependencies": {
+		"@eslint/compat": "^2.1.1",
+		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.66.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/package": "^3.0.3",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
+		"eslint": "^10.17.0",
+		"eslint-config-prettier": "^10.2.0",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.3",
+		"prettier-plugin-svelte": "^4.2.0",
+		"publint": "^0.3.25",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
+		"typescript": "^6.0.0",
+		"vite": "^8.4.4",
+		"vitest": "^5.1.2"
+	}
+}
