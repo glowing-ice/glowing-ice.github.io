@@ -91,6 +91,19 @@ scripts/package-branch.sh
 git push origin package
 ```
 
+### Release
+
+Set the version in `package.json`, date its section in `CHANGELOG.md` (`## 0.1.0 (2027-01-31)`), and
+commit both to `main`. Then push the version's tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Once the tests pass, the package goes to npm and its notes to GitHub. A version such as
+`0.2.0-next.0` goes out under npm's `next` tag, not `latest`.
+
 ## Licence
 
 MIT. The site's typefaces, Archivo and Martian Mono, are under the SIL Open Font License, beside

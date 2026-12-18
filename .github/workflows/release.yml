@@ -1,0 +1,86 @@
+name: Release
+
+# Publishes a version to npm, and its notes to GitHub, when its tag is pushed (README, Release).
+#
+# npm takes it by trusted publishing: no token is stored, and npm knows this repository, this
+# file's name and the `npm` environment. Renaming either of those two breaks it. The job that may
+# publish installs and builds nothing: it only sends the package that `pack` made.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All of it, to see that the tag is on main.
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: mkdir release && scripts/release-notes.sh "$GITHUB_REF_NAME" > release/notes.md
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - run: bun run prepack
+      - run: npm pack --ignore-scripts --pack-destination release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: [ci, pack]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      # A version such as 1.0.0-next.0 is for those who ask for it: npm install glowing-ice@next
+      - run: |
+          case $GITHUB_REF_NAME in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish ./release/*.tgz --tag "$tag"
+
+  notes:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          case $GITHUB_REF_NAME in *-*) pre=true ;; *) pre=false ;; esac
+          gh release create "$GITHUB_REF_NAME" ./release/*.tgz --verify-tag \
+            --title "$GITHUB_REF_NAME" --notes-file release/notes.md --prerelease="$pre"
