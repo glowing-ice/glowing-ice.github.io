@@ -7,11 +7,11 @@ Guide, rules by example and a demo: https://glowing-ice.github.io/
 
 ## Install
 
-Glowing Ice goes to npm once SvelteKit takes two changes (see [Known limits](#known-limits)). Until
-then, install it from GitHub:
+Glowing Ice is a prerelease until SvelteKit takes two changes (see [Known limits](#known-limits)).
+Until then, install its `next` version:
 
 ```bash
-npm install github:glowing-ice/glowing-ice.github.io#package
+npm install glowing-ice@next
 ```
 
 It needs SvelteKit 3 and Svelte 5.
@@ -83,8 +83,8 @@ bun run prepack    # dist/, as npm gets it
 The library is in `src/lib`, the site in `src/routes`. A push to `main` publishes the site once the
 tests pass.
 
-The `package` branch holds the built package, for installs from GitHub. After a change to the
-library is committed, refresh it and push it:
+The `package` branch holds the built package, for apps that install it from GitHub rather than npm.
+To refresh it from a committed change:
 
 ```bash
 scripts/package-branch.sh

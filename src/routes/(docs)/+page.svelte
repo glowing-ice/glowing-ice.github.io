@@ -81,9 +81,9 @@
 		<div class="gi-measure gi-prose">
 			<h2>Install</h2>
 			<p>
-				Glowing Ice goes to npm once SvelteKit takes two changes that <code>scroll</code> needs in
-				browsers without the Navigation API (<a href={hrefOf('scroll')}>what they fix</a>). Until
-				then, install it from GitHub:
+				Glowing Ice is a prerelease until SvelteKit takes two changes that <code>scroll</code> needs
+				in browsers without the Navigation API (<a href={hrefOf('scroll')}>what they fix</a>). Until
+				then, install its <code>next</code> version:
 			</p>
 			<Code code={INSTALL} />
 
