@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { DEMO, DOCS, open, reload } from './app';
 
 /*
  * Glowing Ice and the browser's own back and forward animation. A swipe back on a phone or a
@@ -13,7 +14,7 @@ const FIELD = '/demo';
 
 /** Opens the Rules page from the Guide, then goes back; reports the docs' stages on arrival. */
 async function backToGuide(page: Page) {
-	await page.goto(GUIDE);
+	await open(page, GUIDE);
 	await page.click('text=Rules, by example');
 	await expect(page).toHaveURL(RULES);
 	// Let the thaw finish, so only the Rules page stands on the docs' stage.
@@ -55,9 +56,6 @@ test.describe('Glowing Ice, back and forward', () => {
  * history entry. Links are clicked in the page, as a reader would: Playwright's own click
  * scrolls a link into view first, which would move the stage being measured.
  */
-
-const DOCS = '.ice-stage > .glowing-ice > .glowing-ice-stage';
-const DEMO = '.demo-stage > .glowing-ice > .glowing-ice-stage';
 
 /** Waits for one page alone on a stage, standing still, once the page marked leaving has gone. */
 async function settled(page: Page, stage: string) {
@@ -131,7 +129,7 @@ async function acrossHash(page: Page, move: () => void) {
  */
 function keepsPlaces(snapshot = false) {
 	test('two visits to one page keep their own places', async ({ page }) => {
-		await page.goto(GUIDE);
+		await open(page, GUIDE);
 		await settled(page, DOCS);
 		await scrollStage(page, DOCS, 1500);
 		await follow(page, DOCS, 'a.action', 'Rules, by example');
@@ -147,13 +145,11 @@ function keepsPlaces(snapshot = false) {
 	});
 
 	test('a reload keeps the place to come back to', async ({ page }) => {
-		await page.goto(GUIDE);
+		await open(page, GUIDE);
 		await settled(page, DOCS);
 		await scrollStage(page, DOCS, 1500);
 		await follow(page, DOCS, 'a.action', 'Rules, by example');
-		await page.reload();
-		// Back only once the app has started again, so it hears the popstate.
-		await page.waitForLoadState('networkidle');
+		await reload(page);
 		await settled(page, DOCS);
 		await back(page, DOCS);
 		expect(await topOf(page, DOCS)).toBe(1500);
@@ -163,7 +159,7 @@ function keepsPlaces(snapshot = false) {
 		page
 	}) => {
 		test.fail(snapshot, 'needs sveltejs/kit#18049');
-		await page.goto(FIELD);
+		await open(page, FIELD);
 		await settled(page, DEMO);
 		await page.evaluate(() =>
 			document.querySelector('[data-gi-grow-tile="pancake"]')!.scrollIntoView({ block: 'center' })
@@ -191,7 +187,7 @@ function keepsPlaces(snapshot = false) {
 
 	test('back and forward across a #hash link on one page', async ({ page }) => {
 		test.fail(snapshot, 'needs sveltejs/kit#18046');
-		await page.goto(GUIDE);
+		await open(page, GUIDE);
 		await settled(page, DOCS);
 		await scrollStage(page, DOCS, 1000);
 		await acrossHash(page, () => {

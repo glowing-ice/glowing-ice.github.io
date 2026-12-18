@@ -21,6 +21,10 @@ describe('passageOf', () => {
 		expect(passage.delta).toBe(-1);
 	});
 
+	it('reads a popstate that does not say how far as going forward', () => {
+		expect(passageOf({ type: 'popstate', from: null, to: null }).direction).toBe('forward');
+	});
+
 	it('reads a browser forward, a link and a goto as going forward', () => {
 		expect(passageOf({ type: 'popstate', delta: 2, from: null, to: null }).direction).toBe(
 			'forward'
