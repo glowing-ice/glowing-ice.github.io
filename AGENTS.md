@@ -1,0 +1,80 @@
+# Glowing Ice, for agents
+
+Page transitions for SvelteKit 3 and Svelte 5, chosen by rules. One repository holds the npm package
+(`src/lib`) and its site (`src/routes`), which is the guide, the demo and what the e2e tests run on.
+`README.md` says how it is used.
+
+## Commands
+
+Bun runs everything; its version is in `.bun-version`.
+
+```bash
+bun run dev
+bun run lint                                      # prettier and eslint; `bun run format` fixes
+bun run check                                     # types: JSDoc, strict
+bun run test:unit -- --run                        # without --run it watches
+bun run test:unit -- --run src/lib/rules.spec.js  # one file
+bun run test:e2e                                  # builds the site, then three browsers
+bun run test:e2e grow --project=chromium          # one file, one browser
+bun run prepack                                   # dist/, as npm gets it
+```
+
+Before a change is done: lint, check, unit and e2e. `check` covers `src` only, not `e2e`.
+
+## The library
+
+- `GlowingIce.svelte` picks a rule in `onNavigate`, then swaps the stage. SvelteKit has already moved
+  to the new history entry by then, so the place of the page being left is noted earlier, on the
+  Navigation API's `navigate` event.
+- `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
+- `positions.js` keeps places by history entry. Without the Navigation API, SvelteKit's `snapshot`
+  does it instead: two ways to keep in step, and the e2e tests run both.
+- `transitions.js` is an entry of its own, `glowing-ice/transitions`. The component must not import
+  it, so an app that brings its own transitions doesn't load it.
+- What is public is what `index.js` and `transitions.js` export, the component's props, and the
+  `data-gi-grow-tile` and `data-gi-grow-stage` attributes.
+
+It is JavaScript with JSDoc types, not TypeScript. The types on npm are made from those comments, so
+they are documentation for users too.
+
+## Tests
+
+- What needs no page goes in a `*.spec.js` beside its file. What measures or draws one goes in `e2e`:
+  `grow.spec.ts` on pages of its own, the rest on the site.
+- Open pages with `open()` from `e2e/app.ts`, never a bare `page.goto`. The site is static, so a link
+  can be clicked before the app has started; the next page then loads whole, with no transition.
+- Read what a transition plays from its animation's keyframes, as `demo.spec.ts` does, not from a
+  moment of how it looks.
+- See a new test fail before trusting it: break the line it is for.
+- Two tests are expected to fail (`test.fail`) without the Navigation API, until SvelteKit takes
+  [#18046](https://github.com/sveltejs/kit/pull/18046) and
+  [#18049](https://github.com/sveltejs/kit/pull/18049). When they start to pass, the run fails. Then
+  remove the markers, the `@ts-expect-error` in `GlowingIce.svelte`, and the limits described in the
+  README and on the Scroll page, and raise the SvelteKit peer version to the release that has both.
+
+## The site
+
+- Every page is rendered at build time (`adapter-static`), so nothing may need a server.
+- It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports
+  `glowing-ice`, as theirs would.
+- What the library does is described in the README, the guide (`src/routes/(docs)/+page.svelte`), its
+  Rules, Scope and Scroll pages, and the JSDoc. Change them together.
+- A new page needs an entry in `metadata.js`, in the layout's `sections`, and in `PAGES` in
+  `e2e/site.spec.ts`.
+
+## Style
+
+- Comments, docs and commit messages are plain, full sentences that say why. Match the ones around
+  them.
+- Commit subjects are a short imperative sentence with no prefix, such as
+  `Publish the site only once the tests pass`.
+
+## What reaches the public
+
+Ask before any of these.
+
+- A push to `main` publishes the site once the tests pass.
+- A pushed `v*` tag publishes to npm, for good (README, Release). A published version can't be
+  replaced.
+- The `package` branch is built by `scripts/package-branch.sh`, for installs from GitHub. Never edit
+  it by hand.
