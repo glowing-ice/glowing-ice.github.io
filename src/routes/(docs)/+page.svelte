@@ -13,7 +13,8 @@
 		{
 			name: 'scope',
 			type: 'string',
-			about: "For an instance in a deeper layout: that layout's route id.",
+			about:
+				"For an instance in a deeper layout: that layout's route id, checked against your app's.",
 			href: hrefOf('scope')
 		},
 		{
@@ -100,6 +101,11 @@
 				once.
 			</p>
 			<Code file="src/routes/transitionRules.js" code={RULES} />
+			<p>
+				<code>defineRules</code> returns the list as it is. It is there for your editor, which can
+				then offer your app's route ids and each transition's params, and
+				<a href="{hrefOf('rules')}#checked">find a mistake in them</a>.
+			</p>
 			<p>
 				<a href={hrefOf('rules')}>Rules</a> takes one app's rules apart, a condition at a time, with a
 				matcher to try them on.

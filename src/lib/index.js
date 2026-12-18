@@ -6,10 +6,12 @@
  * them.
  */
 export { default as GlowingIce } from './GlowingIce.svelte';
+export { defineRules } from './define.js';
 export { checkRule, matchRule, passageOf, within } from './rules.js';
 
 /**
  * @typedef {import('./rules.js').Rule} Rule
+ * @typedef {import('./rules.js').AnyRule} AnyRule
  * @typedef {import('./rules.js').Passage} Passage
  * @typedef {import('./rules.js').TransitionSpec} TransitionSpec
  * @typedef {import('./rules.js').Direction} Direction

@@ -13,13 +13,13 @@
 	 * @type {{
 	 *   from: import('$app/navigation').NavigationTarget,
 	 *   to: import('$app/navigation').NavigationTarget,
-	 *   rule?: import('#lib').Rule,
+	 *   rule?: import('#lib').AnyRule,
 	 *   run: number
 	 * }}
 	 */
 	let { from, to, rule, run } = $props();
 
-	/** @typedef {{ key: number, target: import('$app/navigation').NavigationTarget, rule?: import('#lib').Rule, leaving?: import('#lib').Rule }} View */
+	/** @typedef {{ key: number, target: import('$app/navigation').NavigationTarget, rule?: import('#lib').AnyRule, leaving?: import('#lib').AnyRule }} View */
 
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');
 	let key = 0;
@@ -27,7 +27,7 @@
 	/** @type {View} */
 	let view = $state.raw({ key: key++, target: untrack(() => from) });
 
-	/** @param {import('$app/navigation').NavigationTarget} target @param {import('#lib').Rule} [by] */
+	/** @param {import('$app/navigation').NavigationTarget} target @param {import('#lib').AnyRule} [by] */
 	function show(target, by) {
 		view.leaving = by;
 		view = { key: key++, target, rule: by };

@@ -14,6 +14,21 @@
  */
 
 /**
+ * The route ids of the app Glowing Ice is in, from the types SvelteKit generates for it.
+ * @typedef {import('$app/types').RouteId} RouteId
+ */
+
+/**
+ * The route ids of its layouts, which a `scope` is one of.
+ * @typedef {import('$app/types').LayoutParamsId} LayoutId
+ */
+
+/**
+ * The event a rule's hooks get, as Svelte sends it: `currentTarget` is the page's stage.
+ * @typedef {CustomEvent<null> & { currentTarget: EventTarget & HTMLElement }} StageEvent
+ */
+
+/**
  * What a rule is matched against: the navigation, with its direction worked out.
  * @typedef {object} Passage
  * @property {NavigationType} type How it started: 'link', 'goto', 'popstate' (back or forward), 'form'.
@@ -31,19 +46,32 @@
  */
 
 /**
- * @typedef {object} Rule
+ * A rule, for an app with these route ids.
+ * @template {string} Id
+ * @typedef {object} RuleFor
  * @property {NavigationType | readonly NavigationType[]} [withType] Navigation types it is for.
  * @property {Direction} [direction] 'forward' or 'back'.
- * @property {string | readonly string[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
- * @property {string | readonly string[]} [toRouteId] Route ids it reaches.
+ * @property {Id | readonly Id[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
+ * @property {Id | readonly Id[]} [toRouteId] Route ids it reaches.
  * @property {(passage: Passage) => boolean} [when] Any other test: params, URLs, the time of day.
  * @property {TransitionSpec} [transition] Plays both ways: the new page in, the old page out.
  * @property {TransitionSpec} [intro] The new page's way in (overrides `transition`).
  * @property {TransitionSpec} [outro] The old page's way out (overrides `transition`).
- * @property {(event: Event) => void} [onintrostart] Called as the new page starts coming in.
- * @property {(event: Event) => void} [onintroend]
- * @property {(event: Event) => void} [onoutrostart] Called as the old page starts going out.
- * @property {(event: Event) => void} [onoutroend]
+ * @property {(event: StageEvent) => void} [onintrostart] Called as the new page starts coming in.
+ * @property {(event: StageEvent) => void} [onintroend]
+ * @property {(event: StageEvent) => void} [onoutrostart] Called as the old page starts going out.
+ * @property {(event: StageEvent) => void} [onoutroend]
+ */
+
+/**
+ * A rule for this app's routes. (Not a default for RuleFor's `Id`: the package's types would spell
+ * that out as this site's routes. See props.d.ts.)
+ * @typedef {RuleFor<RouteId>} Rule
+ */
+
+/**
+ * A rule for any app's routes, as in a package or a test.
+ * @typedef {RuleFor<string>} AnyRule
  */
 
 /**
@@ -63,7 +91,7 @@ export function passageOf({ type, delta, from, to }) {
 
 /**
  * The first rule that matches the passage, if any.
- * @template {Rule} R
+ * @template {AnyRule} R
  * @param {readonly R[]} rules
  * @param {Passage} passage
  * @returns {R | undefined}
@@ -81,7 +109,7 @@ export function matchRule(rules, passage) {
 /**
  * The conditions a rule sets, in the order they are asked. The first that fails ends the
  * check, so `when` only runs for a navigation that passed the rest.
- * @type {[Check['field'], (rule: Rule, passage: Passage) => boolean][]}
+ * @type {[Check['field'], (rule: AnyRule, passage: Passage) => boolean][]}
  */
 const CONDITIONS = [
 	['withType', (rule, passage) => oneOf(rule.withType, passage.type)],
@@ -95,7 +123,7 @@ const CONDITIONS = [
 /**
  * Each condition the rule sets, checked against the passage, in order. A rule matches when
  * every one holds (a rule with none matches anything).
- * @param {Rule} rule
+ * @param {AnyRule} rule
  * @param {Passage} passage
  * @returns {Check[]}
  */

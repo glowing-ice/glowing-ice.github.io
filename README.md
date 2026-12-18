@@ -36,9 +36,10 @@ Put `GlowingIce` around a layout's children, and list your rules:
 
 ```js
 // src/routes/transitionRules.js
+import { defineRules } from 'glowing-ice';
 import { fade, fly } from 'svelte/transition';
 
-export default [
+export default defineRules([
 	// Tried in order: the first rule that matches wins.
 	{
 		toRouteId: '/blog/[slug]',
@@ -46,11 +47,13 @@ export default [
 	},
 	// No conditions, so it matches anything: a fallback, last.
 	{ transition: { function: fade, params: { duration: 200 } } }
-];
+]);
 ```
 
 - **Rules** match a navigation by type, direction, the route ids it leaves and reaches, or any
   test of your own (`when`), and play any Svelte transition.
+- **`defineRules`** returns the list as it is, and checks it as you write: route ids against your
+  app's own, and a transition's `params` against its function.
 - **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
   deepest instance whose layout holds both pages.
 - **`scroll`** gives each page a stage of its own to scroll on, so neither page jumps, and back and

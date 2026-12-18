@@ -8,7 +8,7 @@ import { passageOf } from '#lib';
  * source says is what the rule does.
  */
 
-/** @typedef {import('#lib').Rule & { name: string }} JournalRule */
+/** @typedef {import('#lib').AnyRule & { name: string }} JournalRule */
 /** @typedef {import('#lib').Check['field']} Field */
 
 /**

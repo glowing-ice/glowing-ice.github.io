@@ -1,3 +1,4 @@
+import { defineRules } from '#lib';
 import { thaw } from '#lib/transitions.js';
 
 /*
@@ -6,8 +7,7 @@ import { thaw } from '#lib/transitions.js';
  * which plays every navigation inside the demo; these only bring it in and out.
  */
 
-/** @type {(import('#lib').Rule & { name: string })[]} */
-const rules = [
+export default defineRules([
 	{
 		name: 'Thaw, going back',
 		// The browser went back: the page thaws down into place, the old one freezes upward.
@@ -19,6 +19,4 @@ const rules = [
 		// The fallback: the page thaws up into place, the old one freezes downward.
 		transition: { function: thaw }
 	}
-];
-
-export default rules;
+]);

@@ -32,16 +32,7 @@
 	 * @typedef {import('./rules.js').TransitionSpec} TransitionSpec
 	 */
 
-	/**
-	 * @typedef {object} Props
-	 * @property {import('svelte').Snippet} children The layout's children.
-	 * @property {readonly Rule[]} [rules] The rules, in order: the first that matches a navigation plays. Without any, pages swap at once.
-	 * @property {string} [scope] For an instance in a deeper layout: that layout's route id, such as '/(app)/docs'.
-	 * @property {boolean} [scroll] Each page scrolls on its own stage, and back and forward return to where it was.
-	 * @property {boolean} [debug] Logs each navigation, its route ids and the rule it matched.
-	 */
-
-	/** @type {Props} */
+	/** @type {import('./props.js').Props} */
 	let { children, rules = [], scope, scroll = false, debug = false } = $props();
 
 	/**

@@ -8,6 +8,7 @@
 	import Fields from '../Fields.svelte';
 	import { hrefOf } from '../place.js';
 	import {
+		CHECKED,
 		DIRECTION,
 		HOOKS,
 		ORDER,
@@ -39,8 +40,8 @@
 	const REFERENCE = [
 		{ name: 'withType', type: 'NavigationType | NavigationType[]', about: 'How it started.' },
 		{ name: 'direction', type: "'forward' | 'back'", about: 'Which way through history.' },
-		{ name: 'fromRouteId', type: 'string | string[]', about: 'Route ids it leaves.' },
-		{ name: 'toRouteId', type: 'string | string[]', about: 'Route ids it reaches.' },
+		{ name: 'fromRouteId', type: 'RouteId | RouteId[]', about: 'Route ids it leaves.' },
+		{ name: 'toRouteId', type: 'RouteId | RouteId[]', about: 'Route ids it reaches.' },
 		{ name: 'when', type: '(passage) => boolean', about: 'Any other test, asked last.' },
 		{
 			name: 'transition',
@@ -166,8 +167,8 @@
 		<h2>Hooks</h2>
 		<p>
 			A rule can hook into its passage. Each hook gets the transition event; its
-			<code>target</code> is the stage the page stands on. Here the home page uses one to land on top
-			of the page it covers:
+			<code>currentTarget</code> is the stage the page stands on. Here the home page uses one to land
+			on top of the page it covers:
 		</p>
 		<Code code={HOOKS} />
 		<p>
@@ -181,6 +182,26 @@
 			names, and that is how the matcher above says which one plays.
 		</p>
 		<Code code={OWN} />
+
+		<h2 id="checked">Checked as you write</h2>
+		<p>
+			Write the list with <code>defineRules</code>, and your editor checks it: the route ids against
+			the types SvelteKit generates for your app, and each transition's <code>params</code> against its
+			function. It completes them too. Here it finds two mistakes:
+		</p>
+		<Code code={CHECKED} />
+		<p>
+			<code>when</code> is asked only once a rule's routes have matched, so it gets the params of the
+			routes the rule names. An end the rule doesn't name can be missing, and the types say so.
+		</p>
+		<p>
+			One mistake gets past it: a misspelled field looks like one of your own. A rule with
+			<code>toRouteID</code> has no condition on where it arrives, so it matches more than you meant.
+		</p>
+		<p>
+			In JavaScript, mistakes show when <code>checkJs</code> is on. Rules for another app's routes,
+			as in a package or a test, are <code>AnyRule</code>.
+		</p>
 
 		<h2>Reference</h2>
 		<p>Every field is optional.</p>

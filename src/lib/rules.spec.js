@@ -100,7 +100,7 @@ describe('checkRule', () => {
 	const link = passageOf({ type: 'link', from: docs, to: guide });
 
 	it('checks only the conditions a rule sets, in order', () => {
-		/** @type {import('./rules.js').Rule & { name: string }} */
+		/** @type {import('./rules.js').AnyRule & { name: string }} */
 		const rule = { toRouteId: '/docs/guide', withType: 'link', name: 'mine' };
 		expect(checkRule(rule, link)).toEqual([
 			{ field: 'withType', holds: true },
@@ -111,7 +111,7 @@ describe('checkRule', () => {
 
 	it('stops at the first failure, and never asks `when` after one', () => {
 		let asked = false;
-		/** @type {import('./rules.js').Rule} */
+		/** @type {import('./rules.js').AnyRule} */
 		const rule = {
 			direction: 'back',
 			fromRouteId: '/docs',

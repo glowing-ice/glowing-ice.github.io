@@ -1,5 +1,6 @@
 import { expoOut } from 'svelte/easing';
 import { fly } from 'svelte/transition';
+import { defineRules } from '#lib';
 import { grow, sink } from '#lib/transitions.js';
 import { DOCS } from '../place.js';
 import { observed, slowed } from './live.svelte.js';
@@ -15,17 +16,14 @@ import { stageIndex } from './stages.js';
 export const DEMO = `${DOCS}/demo`;
 export const STAGE = `${DEMO}/[stage]`;
 
-/** @typedef {import('#lib').Passage} Passage */
-
-/** @param {Passage['to']} target */
-const order = (target) => stageIndex(target?.params?.stage);
+/** @param {{ params: { stage: string } }} target */
+const order = (target) => stageIndex(target.params.stage);
 
 const SLIDE = { duration: 520, easing: expoOut };
 /** The tiles' cut corner, in rem: `--gi-cut`, in the docs' layout. */
 const CUT = 0.875;
 
-/** @type {import('./live.svelte.js').NamedRule[]} */
-const RULES = [
+const RULES = defineRules([
 	{
 		name: 'Dive in',
 		how: 'The form grows out of its tile; the field sinks back and dims.',
@@ -60,7 +58,7 @@ const RULES = [
 		intro: { function: fly, params: { ...SLIDE, x: '-100%', opacity: 1 } },
 		outro: { function: fly, params: { ...SLIDE, x: '30%', opacity: 0.5 } }
 	}
-];
+]);
 
 export default RULES.map(observed);
 

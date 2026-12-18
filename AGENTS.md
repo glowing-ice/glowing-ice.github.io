@@ -27,6 +27,11 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
   to the new history entry by then, so the place of the page being left is noted earlier, on the
   Navigation API's `navigate` event.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
+- `define.js` is `defineRules`, which does nothing but carry types. `bun run check` tests them, on
+  the `@ts-expect-error` lines in `define.spec.js`, so a change there needs both `check` and a look
+  at the built package in TypeScript 6 and 7, which infer differently.
+- `props.d.ts` is written by hand, so that the package's types don't name this site's routes.
+  `bun run prepack` fails if they do.
 - `positions.js` keeps places by history entry. Without the Navigation API, SvelteKit's `snapshot`
   does it instead: two ways to keep in step, and the e2e tests run both.
 - `transitions.js` is an entry of its own, `glowing-ice/transitions`. The component must not import

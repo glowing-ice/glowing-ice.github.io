@@ -15,9 +15,10 @@ export const LAYOUT = `<script>
 	{@render children()}
 </GlowingIce>`;
 
-export const RULES = `import { fade, fly } from 'svelte/transition';
+export const RULES = `import { defineRules } from 'glowing-ice';
+import { fade, fly } from 'svelte/transition';
 
-export default [
+export default defineRules([
 	// Tried in order: the first rule that matches wins.
 	{
 		toRouteId: '/blog/[slug]',
@@ -25,21 +26,22 @@ export default [
 	},
 	// No conditions, so it matches anything: a fallback, last.
 	{ transition: { function: fade, params: { duration: 200 } } }
-];`;
+]);`;
 
 export const NESTED = `<!-- src/routes/docs/+layout.svelte -->
 <GlowingIce rules={docsRules} scope="/docs" scroll>
 	{@render children()}
 </GlowingIce>`;
 
-export const BACK = `import { fly } from 'svelte/transition';
+export const BACK = `import { defineRules } from 'glowing-ice';
+import { fly } from 'svelte/transition';
 
-export default [
+export default defineRules([
 	// The browser's back button: the page comes from the left.
 	{ direction: 'back', transition: { function: fly, params: { x: -40 } } },
 	// Links, goto and the forward button: from the right.
 	{ transition: { function: fly, params: { x: 40 } } }
-];`;
+]);`;
 
 export const CUSTOM = `import { expoOut } from 'svelte/easing';
 
@@ -52,9 +54,10 @@ export function thaw(node, { duration = 420, y = 0.75, amount = 6 } = {}) {
 	};
 }`;
 
-export const GROW = `import { grow, sink } from 'glowing-ice/transitions';
+export const GROW = `import { defineRules } from 'glowing-ice';
+import { grow, sink } from 'glowing-ice/transitions';
 
-export default [
+export default defineRules([
 	{
 		fromRouteId: '/photos',
 		toRouteId: '/photos/[id]',
@@ -67,7 +70,7 @@ export default [
 		intro: { function: sink },
 		outro: { function: grow }
 	}
-];`;
+]);`;
 
 export const GROW_MARKS = `<!-- src/routes/photos/+page.svelte -->
 <a href="/photos/{photo.id}">
@@ -97,6 +100,18 @@ export const TYPES = `{ name: 'Forms swap', withType: 'form' }
 // Or a list: links and goto, but not the browser's buttons.
 withType: ['link', 'goto']`;
 
+export const CHECKED = `export default defineRules([
+	{
+		// Did you mean '/photos/[id]'?
+		toRouteId: '/photo/[id]',
+		intro: {
+			function: fade,
+			// Did you mean to write 'duration'?
+			params: { dration: 400 }
+		}
+	}
+]);`;
+
 export const DIRECTION = `{
 	name: 'Back',
 	direction: 'back',
@@ -112,14 +127,14 @@ export const WHEN = `{
 	outro: { function: fly, params: { x: '-30%' } }
 }`;
 
-export const ORDER = `export default [
+export const ORDER = `export default defineRules([
 	{ name: 'Forms swap', /* … */ },      // the narrowest first
 	{ name: 'Open a photo', /* … */ },
 	{ name: 'Next photo', /* … */ },
 	{ name: 'Previous photo', /* … */ },
 	{ name: 'Back', /* … */ },            // broader
 	{ name: 'Everything else', /* … */ }  // matches anything: last
-];`;
+]);`;
 
 export const SIDES = `// Both ways: the new page fades in, the old one fades out.
 { transition: { function: fade } }
@@ -134,7 +149,7 @@ export const HOOKS = `{
 	toRouteId: '/',
 	intro: { function: fly, params: { y: '-100%', opacity: 1 } },
 	// Stack the arriving home page above the page it covers.
-	onintrostart: (event) => (event.target.style.zIndex = '100')
+	onintrostart: (event) => (event.currentTarget.style.zIndex = '100')
 }`;
 
 export const OWN = `{
@@ -164,18 +179,18 @@ export const SCOPE = `<!-- src/routes/(app)/docs/+layout.svelte -->
 </GlowingIce>`;
 
 export const SCOPE_RULE = `import { fade } from 'svelte/transition';
-import { within } from 'glowing-ice';
+import { defineRules, within } from 'glowing-ice';
 
 const DOCS = '/(app)/docs';
 
-export default [
+export default defineRules([
 	// Into or out of the docs: they play inside; out here, just a fade.
 	{
 		when: ({ from, to }) => within(from?.route.id, DOCS) || within(to?.route.id, DOCS),
 		transition: { function: fade, params: { duration: 250 } }
 	},
 	/* … */
-];`;
+]);`;
 
 /* Scroll */
 
