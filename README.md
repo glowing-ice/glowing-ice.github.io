@@ -80,7 +80,8 @@ bun run test:e2e   # builds the site, then Chromium, WebKit and Firefox
 bun run prepack    # dist/, as npm gets it
 ```
 
-The library is in `src/lib`, the site in `src/routes`. A push to `main` publishes the site.
+The library is in `src/lib`, the site in `src/routes`. A push to `main` publishes the site once the
+tests pass.
 
 The `package` branch holds the built package, for installs from GitHub. After a change to the
 library is committed, refresh it and push it:
