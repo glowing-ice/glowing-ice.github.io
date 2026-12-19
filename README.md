@@ -117,8 +117,22 @@ git tag v0.3.0
 git push origin v0.3.0
 ```
 
-Once the tests pass, the package goes to npm and its notes to GitHub. A version such as
-`0.3.0-next.0` goes out under npm's `next` tag, not `latest`.
+GitHub then tests and builds the package. It should publish it too, but npm refuses for now, and the
+`publish` step fails with a 404. That is [a bug in npm](https://github.com/npm/cli/issues/9969).
+
+Until it's fixed, publish the package GitHub built yourself. npm asks you to confirm in the browser.
+
+```bash
+gh run list --workflow release.yml --limit 1 # shows the run's id
+gh run download <id> -n release -D /tmp/glowing-ice-0.3.0
+cd /tmp/glowing-ice-0.3.0
+npm publish ./glowing-ice-0.3.0.tgz
+gh release create v0.3.0 ./glowing-ice-0.3.0.tgz --title v0.3.0 --notes-file notes.md \
+	--verify-tag --repo glowing-ice/glowing-ice.github.io
+```
+
+For a prerelease, such as `0.3.0-next.0`, add `--tag next` to `npm publish` and `--prerelease` to
+`gh release create`. Otherwise everyone who installs Glowing Ice gets the prerelease.
 
 ## Licence
 
