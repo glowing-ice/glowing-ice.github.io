@@ -10,6 +10,11 @@ transitions `thaw`, `grow` and `sink` from `glowing-ice/transitions`.
 When the document scrolls, the page being left keeps its place on screen while it goes, where it used
 to jump to its top, and `grow` finds its tile however far down it is.
 
+A page told to leave while it still arrives goes on from where it is seen to where its rule says,
+where it used to jump, or to end off its mark. For that, each page stands in two boxes: its stage, and
+a `.glowing-ice-page` around it. A transition gets the outer one when the page leaves, and
+`onoutrostart` and `onoutroend` have it as their `currentTarget`.
+
 In the prereleases the component was called `GlowingIce`. It still answers to that name.
 
 Rules are typed against the app they are in: `defineRules` checks a list's route ids, its

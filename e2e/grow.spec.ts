@@ -189,6 +189,41 @@ test.describe('grow', () => {
 		});
 	}
 
+	test('keeps the picture steady when the form leaves before it has grown', async ({ page }) => {
+		await set(page, { plate: 'left: 0; top: 0; width: 300px; height: 500px', picture: SVG });
+		const { before, after, end, tile } = await page.evaluate(() => {
+			const form = document.querySelector<HTMLElement>('#form')!;
+			const drawn = (end: string) => {
+				const r = document.querySelector(`${end} svg`)!.getBoundingClientRect();
+				return [
+					r.x + r.width / 2,
+					r.y + r.height / 2,
+					100 * Math.max(r.width / 300, r.height / 200)
+				];
+			};
+			const coming = ice.grow(form, {}, { direction: 'in' })();
+			coming.tick!(0.5, 0.5);
+			const before = drawn('[data-gi-grow-stage]');
+			const going = ice.grow(form, {}, { direction: 'out' })();
+			going.tick!(1, 0);
+			const after = drawn('[data-gi-grow-stage]');
+			// The way in ends first, and then the way out.
+			coming.tick!(1, 0);
+			form.style.cssText += `; ${going.css(0, 1)}`;
+			going.tick!(0.0001, 1);
+			return {
+				before,
+				after,
+				end: drawn('[data-gi-grow-stage]'),
+				tile: drawn('[data-gi-grow-tile]')
+			};
+		});
+		before.forEach((at, i) =>
+			expect(Math.abs(after[i] - at), `${after}, was ${before}`).toBeLessThan(0.5)
+		);
+		tile.forEach((at, i) => expect(Math.abs(end[i] - at), `${end} over ${tile}`).toBeLessThan(0.5));
+	});
+
 	test('holds the tile still till the page has landed, then gives its style back', async ({
 		page
 	}) => {

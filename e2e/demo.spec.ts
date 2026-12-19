@@ -25,16 +25,17 @@ async function pass(page: Page, move: () => unknown) {
 		([demo, docs]) => {
 			const { old } = window as unknown as { old: Element };
 			const stages = [...document.querySelectorAll<HTMLElement>(demo)];
-			const read = (stage: HTMLElement | undefined) => {
+			const read = (box: HTMLElement | null | undefined) => {
 				// Svelte holds a page still with a keyframe or two till its transition starts.
-				const frames = stage
+				const frames = box
 					?.getAnimations()
 					.map((animation) => (animation.effect as KeyframeEffect).getKeyframes())
 					.find((frames) => frames.length > 2);
-				if (!stage || !frames) return null;
-				return { z: stage.style.zIndex, first: frames[0], last: frames[frames.length - 1] };
+				if (!box || !frames) return null;
+				return { z: box.style.zIndex, first: frames[0], last: frames[frames.length - 1] };
 			};
-			const leaving = read(stages.find((stage) => stage === old));
+			// A page leaves by the box around its stage.
+			const leaving = read(stages.find((stage) => stage === old)?.parentElement);
 			const arriving = read(stages.find((stage) => stage !== old));
 			if (!leaving || !arriving) return null;
 			return { leaving, arriving, docs: document.querySelectorAll(docs).length };
@@ -51,7 +52,9 @@ const played = (page: Page) => page.locator('.rail-rule[aria-current=step]');
 async function land(page: Page) {
 	await page.evaluate((stage) => {
 		for (const el of document.querySelectorAll(stage)) {
-			for (const animation of el.getAnimations()) animation.finish();
+			for (const box of [el, el.parentElement!]) {
+				for (const animation of box.getAnimations()) animation.finish();
+			}
 		}
 	}, DEMO);
 	await alone(page, DEMO);
@@ -107,7 +110,9 @@ test.describe("The demo's rules", () => {
 		const arrival = await page.waitForFunction((stage) => {
 			if (!document.querySelector('h1.stage-name')) return null;
 			const stages = [...document.querySelectorAll(stage)];
-			const moving = stages.filter((stage) => stage.getAnimations().length > 0);
+			const moving = stages.filter((stage) =>
+				[stage, stage.parentElement!].some((box) => box.getAnimations().length > 0)
+			);
 			return { stages: stages.length, moving: moving.length };
 		}, DEMO);
 		expect(await arrival.jsonValue()).toEqual({ stages: 1, moving: 0 });

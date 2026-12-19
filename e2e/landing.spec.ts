@@ -1,14 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DOCS, open } from './app';
+import { DOCS, open, SITE } from './app';
 
 /*
  * The way from the landing page into the docs, and back: whole ice that breaks up over the page
  * it leads to, and freezes whole again. Its shards are moved from `tick`, so what plays is read
  * from them, not from keyframes.
  */
-
-/** The stage around the whole site. */
-const SITE = '.window > .glowing-ice > .glowing-ice-stage';
 
 const guide = (page: Page) => page.getByRole('link', { name: 'Read the guide' });
 const mark = (page: Page) => page.locator('.ice-mark');
@@ -44,9 +41,12 @@ async function inPieces(page: Page) {
 		const stages = [...document.querySelectorAll<HTMLElement>(site)];
 		const ice = stages.find((stage) => stage.querySelector('.shard'))!;
 		const under = stages.find((stage) => stage !== ice);
+		// The box a page leaves by has an order once it leaves; till then its stage's counts.
+		const order = (stage?: HTMLElement) =>
+			Number(stage?.parentElement!.style.zIndex || stage?.style.zIndex);
 		return {
 			shards: shards.length,
-			above: Number(ice.style.zIndex) > Number(under?.style.zIndex),
+			above: order(ice) > order(under),
 			under: under?.querySelector('h1')?.textContent,
 			hidden: ice.querySelector('.shard')!.closest('[aria-hidden="true"][inert]') !== null
 		};
@@ -89,10 +89,13 @@ test.describe('The landing page', () => {
 		await inPieces(page);
 		// It breaks up from where its shards are, so it must not be cut into shards again.
 		await page.evaluate(() => {
-			const seen = window as unknown as { most: number };
+			const seen = window as unknown as { most: number; mended: boolean };
 			seen.most = 0;
+			seen.mended = false;
+			const landing = document.querySelector('.landing')!;
 			new MutationObserver(() => {
 				seen.most = Math.max(seen.most, document.querySelectorAll('.shard').length);
+				if (landing.isConnected && !document.querySelector('.break-up')) seen.mended = true;
 			}).observe(document.body, { childList: true, subtree: true });
 		});
 		// As a reader would, without waiting for the page to hold still.
@@ -100,6 +103,10 @@ test.describe('The landing page', () => {
 		await expect(page).toHaveURL('/guide');
 		await landed(page, 'Guide');
 		expect(await page.evaluate(() => (window as unknown as { most: number }).most)).toBe(16);
+		// Nor does the freezing, which ends first, make it whole again over the guide.
+		expect(await page.evaluate(() => (window as unknown as { mended: boolean }).mended)).toBe(
+			false
+		);
 	});
 
 	test('leads to the demo the same way, which says who played it', async ({ page }) => {

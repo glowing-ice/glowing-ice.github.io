@@ -167,8 +167,8 @@
 		<h2>Hooks</h2>
 		<p>
 			A rule can hook into its passage. Each hook gets the transition event; its
-			<code>currentTarget</code> is the stage the page stands on. Here the home page uses one to land
-			on top of the page it covers:
+			<code>currentTarget</code> is the stage the page stands on, or the box around it as the page goes
+			out. Here the home page uses one to land on top of the page it covers:
 		</p>
 		<Code code={HOOKS} />
 		<p>

@@ -6,6 +6,12 @@
 	 * layout, the old page and the new one share the stage for the length of a transition,
 	 * and the first rule matching the navigation (rules.js) says which transition plays.
 	 *
+	 * Each page stands in two boxes: it leaves by the outer one, and arrives on the inner one, its
+	 * stage. Svelte's transitions take an element as they find it for how it looks at rest. On one
+	 * box, a page told to leave while it still arrived would be taken half faded, or half across the
+	 * screen, and would end off by as much. The box it leaves by is always at rest, so it goes on
+	 * from where it is seen to where its rule says.
+	 *
 	 * Nesting: a PageTransitions inside a deeper layout passes its layout's route id as `scope`.
 	 * The instances above it then leave navigations inside that layout to it, so one
 	 * navigation is animated once, by the deepest instance whose layout stays on screen.
@@ -39,7 +45,7 @@
 
 	/**
 	 * A page on the stage: the rule it arrived by, and, once a newer page replaces it, the
-	 * rule it leaves by (the newer page's). Also its stage, and, when it arrives by back or
+	 * rule it leaves by (the newer page's). Also its stage (`node`), and, when it arrives by back or
 	 * forward, how far down to scroll that. `swiped` and `swipedAway`: it arrived, or left, by
 	 * a swipe the browser animated, so it moves at once.
 	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, restore?: number }} Entry
@@ -211,7 +217,7 @@
 	function hold(x, y) {
 		if (!x && !y) return;
 		for (const { style } of /** @type {Iterable<HTMLElement>} */ (box.children)) {
-			if (style === entry.node?.style) continue;
+			if (style === entry.node?.parentElement?.style) continue;
 			const left = (parseFloat(style.left) || 0) + x;
 			const top = (parseFloat(style.top) || 0) + y;
 			// All four sides, so it keeps its size.
@@ -239,6 +245,27 @@
 		} finally {
 			hold(-x, -y);
 			window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+		}
+	}
+
+	/**
+	 * Lets a transition measure a page that leaves where it stands once it has arrived. It may be
+	 * arriving still, and it goes on arriving as it leaves, so that is where it will be.
+	 * @template T
+	 * @param {HTMLElement | undefined} stage
+	 * @param {() => T} measure
+	 * @returns {T}
+	 */
+	function asArrived(stage, measure) {
+		const moves = (stage?.getAnimations() ?? [])
+			.map(({ effect }) => effect)
+			.filter((effect) => effect instanceof KeyframeEffect);
+		// Off the stage and back on it: that leaves their timing alone.
+		for (const move of moves) move.target = null;
+		try {
+			return measure();
+		} finally {
+			for (const move of moves) move.target = stage ?? null;
 		}
 	}
 
@@ -290,15 +317,18 @@
 	 * @param {TransitionSpec | undefined} spec
 	 * @param {boolean | undefined} swipe
 	 * @param {{ direction: 'in' | 'out' | 'both' }} options
+	 * @param {HTMLElement} [stage] The stage of a page that leaves.
 	 */
-	function play(node, spec, swipe, options) {
+	function play(node, spec, swipe, options, stage) {
 		if (!spec?.function || swipe || reducedMotion.current) return { duration: 0 };
-		const played = spec.function(node, spec.params ?? {}, options);
+		const played = asArrived(stage, () => spec.function(node, spec.params ?? {}, options));
 		if (typeof played !== 'function') return played;
-		return (/** @type {{ direction: 'in' | 'out' }} */ way) => inPlace(() => played(way));
+		return (/** @type {{ direction: 'in' | 'out' }} */ way) =>
+			inPlace(() => asArrived(stage, () => played(way)));
 	}
 
-	// The arriving page stands above the leaving one, unless a rule's hooks restack them.
+	// The arriving page stands above the leaving one, unless a rule's hooks restack them. The box
+	// around a stage has no order of its own till it leaves, so the stage's counts among the pages.
 	/** @param {HTMLElement} node @param {Entry} arriving @param {{ direction: 'in' | 'out' | 'both' }} options */
 	function arrive(node, arriving, options) {
 		node.style.zIndex = '1';
@@ -312,7 +342,8 @@
 			node,
 			leaving.leaving?.outro ?? leaving.leaving?.transition,
 			leaving.swipedAway,
-			options
+			options,
+			leaving.node
 		);
 	}
 </script>
@@ -321,16 +352,20 @@
 	<!-- One item at a time, keyed by entry: each page keeps its own entry while it leaves. -->
 	{#each [current] as stage (stage.id)}
 		<div
-			class={['glowing-ice-stage', scroll && 'glowing-ice-stage--scroll']}
-			{@attach stand(stage)}
-			in:arrive={stage}
+			class="glowing-ice-page"
 			out:leave={stage}
-			onintrostart={(event) => stage.rule?.onintrostart?.(event)}
-			onintroend={(event) => stage.rule?.onintroend?.(event)}
 			onoutrostart={(event) => stage.leaving?.onoutrostart?.(event)}
 			onoutroend={(event) => stage.leaving?.onoutroend?.(event)}
 		>
-			{@render children()}
+			<div
+				class={['glowing-ice-stage', scroll && 'glowing-ice-stage--scroll']}
+				{@attach stand(stage)}
+				in:arrive={stage}
+				onintrostart={(event) => stage.rule?.onintrostart?.(event)}
+				onintroend={(event) => stage.rule?.onintroend?.(event)}
+			>
+				{@render children()}
+			</div>
 		</div>
 	{/each}
 </div>
@@ -347,7 +382,8 @@
 		height: 100%;
 	}
 
-	/* Pages share the stage while they pass, so each fills it. */
+	/* Pages share the place while they pass, so each fills it. */
+	.glowing-ice-page,
 	.glowing-ice-stage {
 		position: absolute;
 		inset: 0;

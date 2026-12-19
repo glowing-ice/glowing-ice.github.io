@@ -61,6 +61,8 @@ export default defineRules([
   deepest instance whose layout holds both pages.
 - **The page you leave keeps its place** while it goes, however far down it was, and the next one
   starts at its top.
+- **A page can be left before it has arrived.** It goes on from where you see it to where its rule
+  says, whichever Svelte transitions play.
 - **`scroll`** gives each page a stage of its own to scroll on, so the layout around them stays still,
   and back and forward return to where you were. It needs a height to fill: a layout as tall as the
   window.

@@ -1,8 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 
-/** The stages pages stand on: the docs' own, and the demo's inside it. */
-export const DOCS = '.ice-stage > .glowing-ice > .glowing-ice-stage';
-export const DEMO = '.demo-stage > .glowing-ice > .glowing-ice-stage';
+/**
+ * The stages pages stand on: the site's, the docs' own inside it, and the demo's inside that. A page
+ * arrives on its stage, and leaves by the box around it.
+ */
+export const SITE = '.window > .glowing-ice > .glowing-ice-page > .glowing-ice-stage';
+export const DOCS = '.ice-stage > .glowing-ice > .glowing-ice-page > .glowing-ice-stage';
+export const DEMO = '.demo-stage > .glowing-ice > .glowing-ice-page > .glowing-ice-stage';
 
 /**
  * Opens a page, and waits until the app has started on it. The site is static, so a page shows,

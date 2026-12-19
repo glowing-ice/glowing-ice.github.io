@@ -103,7 +103,7 @@ export function grow(
 		// At the small end, the plate's drawing moves and scales, within the plate, to where the
 		// tile's is once the page has scaled down onto the tile. Its box would scale with it, so
 		// meanwhile it draws past that box, out to the plate's own edge.
-		const own = drawingOf(plate);
+		const own = asItWas(plate.querySelector('svg[viewBox], img'), () => drawingOf(plate));
 		const tiles = drawingOf(tile);
 		const art = own &&
 			tiles && {
@@ -114,6 +114,11 @@ export function grow(
 			};
 
 		if (art) take(art.el, ['transform', 'overflow']);
+		// A page told to leave while it still grows does both at once. Its picture is then as far from
+		// its own frame as the further of the two, so it goes on from where it is.
+		const way = direction === 'out' ? 'out' : 'in';
+		const moved = (art && reframed.get(art.el)) ?? { in: 0, out: 0 };
+		if (art) reframed.set(art.el, moved);
 		// Landed: coming in, at the large end; going out, at the small end, as the page leaves.
 		const landing = direction === 'out' ? 0 : 1;
 
@@ -123,9 +128,11 @@ export function grow(
 			easing,
 			// Svelte calls it from the page's own animation, each frame, and once at each end.
 			tick: (/** @type {number} */ t, /** @type {number} */ u) => {
+				moved[way] = u;
 				if (art) {
 					const style = styleOf(art.el);
-					style.transform = `translate(${art.x * u}px, ${art.y * u}px) scale(${1 + (art.k - 1) * u})`;
+					const by = Math.max(moved.in, moved.out);
+					style.transform = `translate(${art.x * by}px, ${art.y * by}px) scale(${1 + (art.k - 1) * by})`;
 					style.overflow = 'visible';
 				}
 				if (t === landing) giveBack(direction === 'out' ? held : [...held, art?.el]);
@@ -304,6 +311,12 @@ function sizeOfCover(el) {
 /** The inline styles a grow has taken over, by element: each as it was, to give back. */
 const taken = new WeakMap();
 
+/**
+ * How far each way of a grow has moved a picture off its own frame, by element.
+ * @type {WeakMap<Element, { in: number, out: number }>}
+ */
+const reframed = new WeakMap();
+
 /** What a hover or a transition can move an element by. */
 const MOTION = ['transform', 'translate', 'rotate', 'scale'];
 
@@ -336,6 +349,26 @@ function giveBack(els) {
 		taken.delete(el);
 		const style = styleOf(el);
 		for (const [name, value] of was) style.setProperty(name, value);
+	}
+}
+
+/**
+ * Measures an element without what a grow still does to it, if one does.
+ * @template T
+ * @param {Element | null} el
+ * @param {() => T} measure
+ * @returns {T}
+ */
+function asItWas(el, measure) {
+	const was = el && taken.get(el);
+	if (!el || !was) return measure();
+	const style = styleOf(el);
+	const now = [...was.keys()].map((name) => [name, style.getPropertyValue(name)]);
+	for (const [name, value] of was) style.setProperty(name, value);
+	try {
+		return measure();
+	} finally {
+		for (const [name, value] of now) style.setProperty(name, value);
 	}
 }
 

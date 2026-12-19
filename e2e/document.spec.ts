@@ -1,13 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DEMO, open } from './app';
+import { alone, DEMO, open, SITE } from './app';
 
 /*
  * Pages on a document that scrolls, as in an app without `scroll`. The site is as tall as the
  * window, so these let it grow, and its pages with it. What is measured is where each page is on
  * screen, every frame from the click until the old one has gone.
  */
-
-const SITE = '.window > .glowing-ice > .glowing-ice-stage';
 
 /**
  * Lets the document scroll, with pages this tall. The landing page's ice isn't drawn as it breaks:
@@ -31,7 +29,7 @@ const follow = (page: Page, link: string) =>
 /** Makes a move, and reports where the old page was on screen, frame by frame, as it left. */
 async function watch(page: Page, stage: string, move: () => Promise<unknown>) {
 	await page.evaluate((stage) => {
-		const old = document.querySelector<HTMLElement>(stage)!;
+		const old = document.querySelector<HTMLElement>(stage)!.parentElement!;
 		const seen = { tops: [] as number[], done: false };
 		(window as unknown as { seen: typeof seen }).seen = seen;
 		const look = () => {
@@ -74,9 +72,9 @@ async function smallEnd(page: Page) {
 	const end = await page.waitForFunction((stage) => {
 		const form = [...document.querySelectorAll<HTMLElement>(stage)].find((el) =>
 			el.querySelector('[data-gi-grow-stage]')
-		);
-		const frames = form
-			?.getAnimations()
+		)?.parentElement;
+		const frames = [form, form?.firstElementChild]
+			.flatMap((box) => box?.getAnimations() ?? [])
 			.map((animation) => (animation.effect as KeyframeEffect).getKeyframes())
 			.find((frames) => frames.length > 2);
 		if (!form || !frames) return null;
@@ -138,11 +136,13 @@ test.describe('On a document that scrolls', () => {
 				([site, count]) => {
 					const stages = [...document.querySelectorAll<HTMLElement>(site)];
 					const going = (stage: HTMLElement) =>
-						stage.getAnimations().some(({ effect }) => Number(effect!.getTiming().duration) > 0);
+						[stage, stage.parentElement!]
+							.flatMap((box) => box.getAnimations())
+							.some(({ effect }) => Number(effect!.getTiming().duration) > 0);
 					if (stages.length !== count || scrollY || !stages.every(going)) return null;
 					for (const animation of document.getAnimations()) animation.pause();
-					return stages.map((stage) =>
-						Math.round(stage.offsetParent!.getBoundingClientRect().top + stage.offsetTop)
+					return stages.map(({ parentElement: page }) =>
+						Math.round(page!.parentElement!.getBoundingClientRect().top + page!.offsetTop)
 					);
 				},
 				[SITE, count] as const
@@ -171,7 +171,9 @@ test.describe('On a document that scrolls', () => {
 		expectOver(await smallEnd(page), tile);
 		await page.evaluate((stage) => {
 			for (const el of document.querySelectorAll(stage)) {
-				for (const animation of el.getAnimations()) animation.finish();
+				for (const box of [el, el.parentElement!]) {
+					for (const animation of box.getAnimations()) animation.finish();
+				}
 			}
 		}, DEMO);
 		await alone(page, DEMO);

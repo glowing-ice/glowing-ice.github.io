@@ -29,6 +29,10 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - When the document scrolls, SvelteKit scrolls it after the pages have swapped. `hold` then moves the
   leaving page by as much the other way, and `inPlace` lets a transition measure as if it had
   already. `e2e/document.spec.ts` runs the site that way.
+- A page stands in two boxes: it leaves by the outer one, `.glowing-ice-page`, and arrives on the inner
+  one, its stage. Svelte's transitions take an element as they find it for how it rests, so on one box
+  a page left while it still arrived would jump, or end off its mark. `e2e/interrupted.spec.ts` guards
+  that, and that Svelte lets the arrival play on as the page leaves.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
 - `define.js` is `defineRules`, which does nothing but carry types. `bun run check` tests them, on
   the `@ts-expect-error` lines in `define.spec.js`, so a change there needs both `check` and a look

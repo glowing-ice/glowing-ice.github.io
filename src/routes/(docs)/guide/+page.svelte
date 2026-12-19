@@ -11,7 +11,8 @@
 		INSTALL,
 		LAYOUT,
 		NESTED,
-		RULES
+		RULES,
+		TWO_BOXES
 	} from '../samples.js';
 
 	const PROPS = [
@@ -186,6 +187,10 @@
 			them from <code>tick</code>.
 		</p>
 		<p>
+			Coming in, a transition gets the page's stage as its node; going out, the box around that
+			stage. <a href="#left-early">Why there are two</a> is below.
+		</p>
+		<p>
 			Measure what is on screen, not only where it is. A tile scrolled off the field, or a plate the
 			page was read past, is still in the layout, but there is nothing to see there to grow from. <code>
 				grow
@@ -206,6 +211,31 @@
 			after that: going back, the field returns under a pointer that rested where the tile is, and
 			the tile's zoom would play under the shrinking page.
 		</p>
+
+		<h2 id="left-early">A page left before it has arrived</h2>
+		<p>
+			Svelte's <code>fade</code>, <code>fly</code>, <code>scale</code> and <code>blur</code> take an
+			element as they find it for how it looks at rest, and work from there: <code>fly</code> to an
+			<code>opacity</code> of 0.5 ends at half of what the element has. That is
+			<a href="https://github.com/sveltejs/svelte/issues/15701">by design</a>, and it suits an
+			element that is at rest. One your CSS draws at 0.8 fades from 0.8, and you needn't say so.
+		</p>
+		<p>
+			A page that is told to leave while it still arrives is not at rest. Half faded in, it would
+			end at 0.25 by that <code>fly</code>; half slid in, it would end half a screen off. A
+			transition that doesn't look at the element, as the one above doesn't, ends right but jumps as
+			it starts.
+		</p>
+		<p>
+			So <code>PageTransitions</code> gives each page two boxes. It arrives on the inner one, its stage,
+			and leaves by the outer one, which is always at rest. What the two do adds up: the page goes on
+			from where you see it to where its rule says, whichever transitions play.
+		</p>
+		<p>
+			It takes nothing from Svelte but <code>in:</code> and <code>out:</code>, so it works without
+			Glowing Ice too, wherever one thing replaces another and comes and goes in different ways:
+		</p>
+		<Code code={TWO_BOXES} />
 
 		<h2>Props</h2>
 		<Fields fields={PROPS} />

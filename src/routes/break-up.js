@@ -22,9 +22,10 @@ const SPREAD = 0.3;
 const clamp = (n) => Math.min(1, Math.max(0, n));
 
 /**
- * The pages in pieces now, so one that is told to leave while it still freezes breaks up from
- * where its shards are.
- * @type {WeakMap<Element, ReturnType<typeof shatter>>}
+ * The stages in pieces now, and how far each way has gone: `in` as the page freezes, `out` as it
+ * breaks up. A page told to leave while it still freezes does both, and its shards are as far off
+ * as the further of the two, so it breaks up from where they are.
+ * @type {WeakMap<Element, ReturnType<typeof shatter> & { in: number, out: number, leaves: boolean }>}
  */
 const inPieces = new WeakMap();
 
@@ -36,16 +37,23 @@ const inPieces = new WeakMap();
 export function breakUp(node, { delay = 0, duration = 1100 } = {}, { direction = 'out' } = {}) {
 	// It breaks up over the page it leads to, which a page arriving would cover.
 	if (direction === 'out') node.style.zIndex = '2';
-	const ice = inPieces.get(node) ?? shatter(node);
-	inPieces.set(node, ice);
+	// A page arrives on its stage, and leaves by the box around it.
+	const stage = /** @type {HTMLElement} */ (
+		node.closest('.glowing-ice-stage') ?? node.querySelector('.glowing-ice-stage')
+	);
+	const ice = inPieces.get(stage) ?? { ...shatter(stage), in: 0, out: 0, leaves: false };
+	inPieces.set(stage, ice);
+	const way = direction === 'in' ? 'in' : 'out';
+	if (way === 'out') ice.leaves = true;
 	return {
 		delay,
 		duration,
 		tick: (/** @type {number} */ t, /** @type {number} */ u) => {
-			if (direction === 'in' && t === 1) {
+			ice[way] = u;
+			if (way === 'in' && t === 1 && !ice.leaves) {
 				ice.mend();
-				inPieces.delete(node);
-			} else ice.draw(u);
+				inPieces.delete(stage);
+			} else ice.draw(Math.max(ice.in, ice.out));
 		}
 	};
 }

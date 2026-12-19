@@ -9,9 +9,10 @@ What comes next, in order. What would be awkward to change once people depend on
 [#18046](https://github.com/sveltejs/kit/pull/18046) and
 [#18049](https://github.com/sveltejs/kit/pull/18049).
 
-1. **The wrappers around a page.** `PageTransitions` puts each page in two: `.glowing-ice`, and in it
-   a `.glowing-ice-stage` with `position: absolute`, so that two pages can share the place while they
-   pass. An absolute stage gives its wrapper no height. Unless the layout gives it one, the wrapper is
+1. **The wrappers around a page.** `PageTransitions` puts its pages in a `.glowing-ice`, and in it each
+   page in two boxes, a `.glowing-ice-page` it leaves by and a `.glowing-ice-stage` it arrives on. Both
+   have `position: absolute`, so that two pages can share the place while they pass. An absolute page
+   gives its wrapper no height. Unless the layout gives it one, the wrapper is
    0 px tall, and a footer after it lands on top of the page. What works in a trial: the page
    on show stands in the layout like any other box, and only the one leaving is absolute, at the size
    it had. It is a breaking change, so it comes first. Where the layout gives a fixed height nothing

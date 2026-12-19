@@ -168,6 +168,14 @@ export const OWN = `{
 const rule = matchRule(rules, passageOf(navigation));
 console.log(rule?.name);`;
 
+export const TWO_BOXES = `{#key view}
+	<!-- Leaves by this box, which is at rest whatever the one inside it does… -->
+	<div out:fly={{ x: '-30%', opacity: 0.5 }}>
+		<!-- …and arrives on this one. -->
+		<div in:fade>…</div>
+	</div>
+{/key}`;
+
 /* Scope */
 
 export const SCOPE = `<!-- src/routes/(app)/docs/+layout.svelte -->
