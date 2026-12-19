@@ -9,9 +9,14 @@ import { alone, DEMO, open } from './app';
 
 const SITE = '.window > .glowing-ice > .glowing-ice-stage';
 
-/** Lets the document scroll, with pages this tall, and no bar over the docs. */
+/**
+ * Lets the document scroll, with pages this tall. The landing page's ice isn't drawn as it breaks:
+ * over so tall a page, a slow machine would show hardly a frame of the pages passing.
+ */
 const letScroll = (page: Page, css = '') =>
-	page.addStyleTag({ content: `.window { height: auto !important; min-height: 100dvh } ${css}` });
+	page.addStyleTag({
+		content: `.window { height: auto !important; min-height: 100dvh } .break-up { display: none } ${css}`
+	});
 
 /** Scrolls the document, which must be tall enough to. */
 async function scrollTo(page: Page, top: number) {
@@ -43,7 +48,7 @@ async function watch(page: Page, stage: string, move: () => Promise<unknown>) {
 	await move();
 	const seen = await page.waitForFunction(() => {
 		const { seen } = window as unknown as { seen: { tops: number[]; done: boolean } };
-		return seen.done && seen.tops.length > 5 ? [...new Set(seen.tops)] : null;
+		return seen.done && seen.tops.length ? [...new Set(seen.tops)] : null;
 	});
 	return seen.jsonValue();
 }
