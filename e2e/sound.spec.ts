@@ -59,33 +59,29 @@ async function go(page: Page, name: string) {
 	await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
-test('the site is silent till it is asked to sound', async ({ page }) => {
+test('the site sounds from the first click', async ({ page, browserName }) => {
+	test.skip(!!process.env.CI && browserName === 'firefox', 'starts no audio without a sound card');
 	await open(page, '/guide');
+	await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
+	// Browsers allow no sound before a click or a key.
+	expect((await audio(page)).sources).toBe(0);
+	await go(page, 'Rules');
+	await expect.poll(async () => (await audio(page)).sources).toBeGreaterThan(0);
+});
+
+test('it remembers being muted, and is silent then', async ({ page }) => {
+	await open(page, '/guide');
+	await button(page).click();
+	await expect(button(page)).toHaveAttribute('aria-pressed', 'false');
+	await reload(page);
 	await expect(button(page)).toHaveAttribute('aria-pressed', 'false');
 	await go(page, 'Rules');
 	await go(page, 'Scope');
 	expect(await audio(page)).toEqual({ contexts: 0, sources: 0, sweeps: [] });
-});
 
-test('it remembers whether it was asked', async ({ page }) => {
-	await open(page, '/guide');
-	for (const on of ['true', 'false']) {
-		await button(page).click();
-		await expect(button(page)).toHaveAttribute('aria-pressed', on);
-		await reload(page);
-		await expect(button(page)).toHaveAttribute('aria-pressed', on);
-	}
-});
-
-test('once asked, a navigation sounds', async ({ page, browserName }) => {
-	test.skip(!!process.env.CI && browserName === 'firefox', 'starts no audio without a sound card');
-	await open(page, '/guide');
 	await button(page).click();
-	// The click answers with a cue of its own.
-	await expect.poll(async () => (await audio(page)).sources).toBeGreaterThan(0);
-	const { sources } = await audio(page);
-	await go(page, 'Rules');
-	await expect.poll(async () => (await audio(page)).sources).toBeGreaterThan(sources);
+	await reload(page);
+	await expect(button(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
 test("in the demo, the rule that plays says how: a step back falls, by a link's arrow key too", async ({
@@ -94,8 +90,6 @@ test("in the demo, the rule that plays says how: a step back falls, by a link's 
 }) => {
 	test.skip(!!process.env.CI && browserName === 'firefox', 'starts no audio without a sound card');
 	await open(page, '/demo/nilas');
-	await button(page).click();
-	await expect.poll(async () => (await audio(page)).sources).toBeGreaterThan(0);
 
 	const step = async (key: string, name: string) => {
 		const { sweeps } = await audio(page);

@@ -1,49 +1,10 @@
-import { navigationCue, sound } from 'cuelume-svelte';
+import { navigationCue } from 'cuelume-svelte';
 import { matchRule, passageOf } from '#lib';
 
 /*
- * The site's sounds, by cuelume-svelte, which the root layout mounts. They are off until a visitor
- * turns them on: docs shouldn't make a noise unasked. The package starts with sound on, so this
- * mutes it on a first visit, and keeps an 'on' of its own where the package keeps its 'off'.
+ * How the site's navigations sound, by cuelume-svelte, which the root layout mounts. Sound is on
+ * until a visitor mutes it (SoundButton.svelte), and the package remembers that they have.
  */
-
-const KEY = 'sound';
-
-/** Whether the visitor has asked for sound, on this visit or an earlier one. */
-function asked() {
-	try {
-		return localStorage.getItem(KEY) === 'on';
-	} catch {
-		return false;
-	}
-}
-
-// The pages are rendered before anyone's choice is known, so they are drawn with sound off.
-let ready = $state(false);
-
-export const sounds = {
-	/** Whether the site sounds. */
-	get on() {
-		return ready && sound.enabled;
-	},
-
-	/** Call on mount, once InteractionSounds has read what is stored. */
-	start() {
-		if (sound.enabled && !asked()) sound.toggle();
-		ready = true;
-	},
-
-	/** Call from the click that asks for it. */
-	toggle() {
-		sound.toggle();
-		if (!sound.enabled) return;
-		try {
-			localStorage.setItem(KEY, 'on');
-		} catch {
-			// not remembered, but on for this visit
-		}
-	}
-};
 
 /**
  * A rule that also says how its passage sounds.
