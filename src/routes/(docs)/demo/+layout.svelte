@@ -30,7 +30,7 @@
 		const id = target?.route.id;
 		if (id === DEMO) return 'Field';
 		if (id === STAGE) return STAGES.find((s) => s.slug === target?.params?.stage)?.name ?? 'Ice';
-		if (id === DOCS) return 'Guide';
+		if (id === '/') return 'the landing page';
 		if (id && within(id, DOCS))
 			return id.slice(DOCS.length + 1).replace(/^./, (/** @type {string} */ c) => c.toUpperCase());
 		return target?.url.pathname ?? '';

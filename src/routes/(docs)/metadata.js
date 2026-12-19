@@ -1,14 +1,19 @@
 /*
- * The docs' titles and descriptions, by route id beneath the docs' own (place.js): '' is the
- * guide. Whatever app the docs stand in renders them in its head.
+ * The pages' titles and descriptions, by route id without the docs' own (place.js): '/' is the
+ * landing page. The app around them renders them in its head.
  */
 
 /** @type {Record<string, { title: string, description: string }>} */
 export const METADATA = {
-	'': {
+	'/': {
 		title: 'Glowing Ice — Page Transitions for SvelteKit, Chosen by Rules',
 		description:
 			'Glowing Ice plays a transition between the page you leave and the page you reach, picked by rules: nested layouts, scrolling pages, back and forward, and reduced motion.'
+	},
+	'/guide': {
+		title: 'Glowing Ice — Guide: Set Up Page Transitions in SvelteKit',
+		description:
+			'Put Glowing Ice around a layout and list your rules: nested layouts, pages that scroll, back and forward, the transitions it comes with, and how to bring your own.'
 	},
 	'/rules': {
 		title: 'Glowing Ice — Rules, by Example',

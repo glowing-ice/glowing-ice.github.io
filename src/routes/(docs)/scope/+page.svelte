@@ -113,9 +113,11 @@
 		<h2>One rule of thumb</h2>
 		<p>
 			Put an instance in every layout whose chrome should stay put while its pages change, and give
-			each one below the top its own route id as scope. These docs nest two: open the
-			<a href={hrefOf('demo')}>demo</a>, and the docs' bar and the demo's strip each hold still at
-			their own level while the ice moves beneath them.
+			each one below the top its own route id as scope. This site nests three. The outermost plays
+			the way from the <a href={hrefOf()}>landing page</a> into the docs, and back. Inside it, open
+			the
+			<a href={hrefOf('demo')}>demo</a>: the docs' bar and the demo's strip each hold still at their
+			own level while the ice moves beneath them.
 		</p>
 	</div>
 </article>

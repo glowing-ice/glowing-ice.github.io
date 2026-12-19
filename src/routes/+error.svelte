@@ -13,11 +13,12 @@
 			{#if page.status === 404}
 				<h1 class="gi-title">No page here</h1>
 				<p class="gi-lead">
-					Nothing is at <code>{page.url.pathname}</code>. <a href={hrefOf()}>Open the guide</a>.
+					Nothing is at <code>{page.url.pathname}</code>.
+					<a href={hrefOf('guide')}>Open the guide</a>.
 				</p>
 			{:else}
 				<h1 class="gi-title">This page didn’t load</h1>
-				<p class="gi-lead">{page.error?.message}. <a href={hrefOf()}>Open the guide</a>.</p>
+				<p class="gi-lead">{page.error?.message}. <a href={hrefOf('guide')}>Open the guide</a>.</p>
 			{/if}
 		</div>
 	</article>

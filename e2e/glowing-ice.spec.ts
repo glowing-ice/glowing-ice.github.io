@@ -8,21 +8,21 @@ import { DEMO, DOCS, open, reload } from './app';
  * same way, from a listener that runs before the page's own.
  */
 
-const GUIDE = '/';
+const GUIDE = '/guide';
 const RULES = '/rules';
 const FIELD = '/demo';
 
 /** Opens the Rules page from the Guide, then goes back; reports the docs' stages on arrival. */
 async function backToGuide(page: Page) {
 	await open(page, GUIDE);
-	await page.click('text=Rules, by example');
+	await page.click('a.ice-section:text("Rules")');
 	await expect(page).toHaveURL(RULES);
 	// Let the thaw finish, so only the Rules page stands on the docs' stage.
 	await expect(page.locator('.ice-stage .glowing-ice-stage')).toHaveCount(1);
 	await page.goBack();
 	// Polled every frame from the moment the Guide is back on the stage.
 	const arrival = await page.waitForFunction(() => {
-		if (!document.querySelector('h1.hero-title')) return null;
+		if (![...document.querySelectorAll('h1')].some((h1) => h1.textContent === 'Guide')) return null;
 		const stages = [...document.querySelectorAll('.ice-stage .glowing-ice-stage')];
 		const moving = stages.filter((stage) => stage.getAnimations().length > 0);
 		return { stages: stages.length, moving: moving.length };
@@ -132,10 +132,10 @@ function keepsPlaces(snapshot = false) {
 		await open(page, GUIDE);
 		await settled(page, DOCS);
 		await scrollStage(page, DOCS, 1500);
-		await follow(page, DOCS, 'a.action', 'Rules, by example');
+		await follow(page, DOCS, 'a.ice-section', 'Rules');
 		await follow(page, DOCS, 'a.ice-section', 'Guide');
 		await scrollStage(page, DOCS, 200);
-		await follow(page, DOCS, 'a.action', 'Rules, by example');
+		await follow(page, DOCS, 'a.ice-section', 'Rules');
 
 		await back(page, DOCS);
 		expect(await topOf(page, DOCS)).toBe(200);
@@ -148,7 +148,7 @@ function keepsPlaces(snapshot = false) {
 		await open(page, GUIDE);
 		await settled(page, DOCS);
 		await scrollStage(page, DOCS, 1500);
-		await follow(page, DOCS, 'a.action', 'Rules, by example');
+		await follow(page, DOCS, 'a.ice-section', 'Rules');
 		await reload(page);
 		await settled(page, DOCS);
 		await back(page, DOCS);

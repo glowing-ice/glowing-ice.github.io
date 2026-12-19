@@ -3,6 +3,7 @@ import { open } from './app';
 
 const PAGES = [
 	{ path: '/', heading: 'Glowing Ice', title: /Chosen by Rules$/ },
+	{ path: '/guide', heading: 'Guide', title: /Guide: Set Up Page Transitions in SvelteKit$/ },
 	{ path: '/rules', heading: 'Rules', title: /Rules, by Example$/ },
 	{ path: '/scope', heading: 'Scope', title: /Nested Layouts, One Animation$/ },
 	{ path: '/scroll', heading: 'Scroll', title: /Pages That Keep Their Place$/ },
@@ -30,7 +31,7 @@ test('an address with no page keeps the bar, and leads back to the guide', async
 	await expect(page).toHaveTitle('Glowing Ice — Page Not Found');
 	await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
 	await page.getByRole('link', { name: 'Open the guide' }).click();
-	await expect(page).toHaveURL('/');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Glowing Ice');
-	await expect(page).toHaveTitle(/Chosen by Rules/);
+	await expect(page).toHaveURL('/guide');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guide');
+	await expect(page).toHaveTitle(/Guide: /);
 });

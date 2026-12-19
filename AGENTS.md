@@ -60,9 +60,12 @@ they are documentation for users too.
 ## The site
 
 - Every page is rendered at build time (`adapter-static`), so nothing may need a server.
+- The landing page, `src/routes/+page.svelte`, stands outside the docs. A Glowing Ice in the root
+  layout plays the way from it into them and back (`siteRules.js`, `break-up.js`), and the docs' own
+  plays the rest.
 - It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports
   `glowing-ice`, as theirs would.
-- What the library does is described in the README, the guide (`src/routes/(docs)/+page.svelte`), its
+- What the library does is described in the README, the guide (`src/routes/(docs)/guide/+page.svelte`), its
   Rules, Scope and Scroll pages, and the JSDoc. Change them together.
 - A new page needs an entry in `metadata.js`, in the layout's `sections`, and in `PAGES` in
   `e2e/site.spec.ts`.

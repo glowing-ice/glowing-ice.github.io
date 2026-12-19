@@ -1,18 +1,21 @@
 <script>
 	/*
-	 * The site around the docs: the head, and a frame as tall as the window, which the docs
-	 * need to scroll their pages on stages.
+	 * The site around the docs: the head, a frame as tall as the window, which the docs need to
+	 * scroll their pages on stages, and a Glowing Ice for the way from the landing page into the
+	 * docs and back. The docs' own Glowing Ice, deeper in, plays the rest.
 	 */
 	import { page } from '$app/state';
+	import { GlowingIce } from '#lib';
 	import { METADATA } from './(docs)/metadata.js';
 	import { DOCS } from './(docs)/place.js';
+	import siteRules from './siteRules.js';
 	import './app.css';
 
 	let { children } = $props();
 
-	const LOST = { title: 'Glowing Ice — Page Not Found', description: METADATA[''].description };
+	const LOST = { title: 'Glowing Ice — Page Not Found', description: METADATA['/'].description };
 	const meta = $derived(
-		page.error ? LOST : (METADATA[page.route.id?.slice(DOCS.length) ?? ''] ?? METADATA[''])
+		page.error ? LOST : (METADATA[page.route.id?.replace(DOCS, '') ?? '/'] ?? METADATA['/'])
 	);
 	const address = $derived(page.url.origin + page.url.pathname);
 </script>
@@ -31,7 +34,9 @@
 </svelte:head>
 
 <div class="window">
-	{@render children()}
+	<GlowingIce rules={siteRules}>
+		{@render children()}
+	</GlowingIce>
 </div>
 
 <style>

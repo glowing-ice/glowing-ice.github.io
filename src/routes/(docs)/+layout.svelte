@@ -1,10 +1,8 @@
 <script>
 	/*
 	 * The Glowing Ice docs: a guide, rules by example, scope, scroll and a demo, in a look of
-	 * their own (clear ice: glacier white, deep arctic ink, a cyan glow for what is current
-	 * or focused, and panels cut at one corner like a facet). They bring what they need (type,
-	 * a reset, titles for the head in metadata.js), so they can stand in any app as tall as
-	 * its window.
+	 * their own (look.css). They bring what they need (type, a reset, titles for the head in
+	 * metadata.js), so they can stand in any app as tall as its window.
 	 *
 	 * The docs animate their own pages with a nested Glowing Ice: its `scope` is this
 	 * layout's route id, so an instance around the docs leaves navigations in here to it,
@@ -15,27 +13,25 @@
 	import docsRules from './docsRules.js';
 	import { DOCS, hrefOf } from './place.js';
 	import './reset.css';
+	import './look.css';
 
 	let { children } = $props();
 
 	const sections = [
-		{ label: 'Guide', href: hrefOf(), route: DOCS, exact: true },
+		{ label: 'Guide', href: hrefOf('guide'), route: `${DOCS}/guide` },
 		{ label: 'Rules', href: hrefOf('rules'), route: `${DOCS}/rules` },
 		{ label: 'Scope', href: hrefOf('scope'), route: `${DOCS}/scope` },
 		{ label: 'Scroll', href: hrefOf('scroll'), route: `${DOCS}/scroll` },
 		{ label: 'Demo', href: hrefOf('demo'), route: `${DOCS}/demo` }
 	];
 
-	/** @param {{ route: string, exact?: boolean }} section */
-	const current = (section) =>
-		(section.exact ? page.route.id === section.route : within(page.route.id, section.route))
-			? 'page'
-			: undefined;
+	/** @param {{ route: string }} section */
+	const current = (section) => (within(page.route.id, section.route) ? 'page' : undefined);
 </script>
 
 <div class="ice">
 	<header class="ice-bar">
-		<p class="ice-mark">Glowing Ice</p>
+		<a class="ice-mark" href={hrefOf()}>Glowing Ice</a>
 		<nav aria-label="Glowing Ice">
 			<ul class="ice-sections">
 				{#each sections as section (section.href)}
@@ -57,67 +53,12 @@
 </div>
 
 <style>
-	/* Archivo (wdth 62–125, wght 100–900) and Martian Mono (wdth 75–112.5, wght 100–800),
-	   self-hosted under SIL OFL (fonts/), latin subset. Not preloaded: a
-	   docs page swaps its face in harmlessly, and on a client-side visit a preload would
-	   only fetch the file a second time. */
-	@font-face {
-		font-family: 'Archivo';
-		font-weight: 100 900;
-		font-stretch: 62% 125%;
-		font-display: swap;
-		src: url('./fonts/archivo-latin.woff2') format('woff2');
-		unicode-range:
-			U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-			U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-	}
-
-	@font-face {
-		font-family: 'Martian Mono';
-		font-weight: 100 800;
-		font-stretch: 75% 112.5%;
-		font-display: swap;
-		src: url('./fonts/martian-mono-latin.woff2') format('woff2');
-		unicode-range:
-			U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-			U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-	}
-
 	.ice {
-		--gi-ground: #f1f8fa;
-		--gi-frost: #e0eff4;
-		--gi-line: #b8d8e2;
-		--gi-ink: #06242e;
-		--gi-ink-2: #34606f;
-		--gi-link: #006a83;
-		--gi-glow: #00b4d8;
-		/* Focus rings need 3:1 against the ground; the glow alone has 2.3:1. */
-		--gi-focus: #00809c;
-		--gi-deep: #062630;
-		--gi-deep-ink: #d8f4fb;
-		--gi-deep-dim: #8dbccb;
-		/* A condition that failed, on deep ice: the one warm note. */
-		--gi-miss: #ffb59e;
-		--gi-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-		--gi-mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-		--gi-edge: 1.25rem;
-		/* Panels lose one corner, like a facet. The demo's `grow` lands on it (demoRules.js). */
-		--gi-cut: 0.875rem;
-		--gi-facet: polygon(0 0, calc(100% - var(--gi-cut)) 0, 100% var(--gi-cut), 100% 100%, 0 100%);
-
 		display: flex;
 		flex: 1;
 		flex-direction: column;
 		min-height: 0;
 		height: 100%;
-		background: var(--gi-ground);
-		color: var(--gi-ink);
-		color-scheme: light;
-		font-family: var(--gi-sans);
-		font-size: 1rem;
-		font-stretch: 100%;
-		font-weight: 400;
-		line-height: 1.6;
 		scrollbar-color: var(--gi-line) var(--gi-ground);
 	}
 
@@ -156,18 +97,9 @@
 		color: #b3e2ee;
 	}
 
-	.ice :global(::selection) {
-		background: var(--gi-glow);
-		color: var(--gi-ink);
-	}
-
-	.ice :global(:focus-visible) {
-		outline: 0.125rem solid var(--gi-focus);
-		outline-offset: 0.125rem;
-	}
-
-	/* The bar: the mark and the three sections. Along the top on landscape screens; on a
-	   portrait screen it moves to the bottom, within thumb reach, and drops the mark. */
+	/* The bar: the mark, which leads back to the landing page, and the sections. Along the top
+	   on landscape screens; on a portrait screen it moves to the bottom, within thumb reach, and
+	   drops the mark, which the guide then has above its title. */
 	.ice-bar {
 		display: flex;
 		align-items: stretch;
@@ -180,13 +112,19 @@
 	}
 
 	.ice-mark {
-		align-self: center;
+		display: grid;
+		place-items: center;
 		font-size: 1.125rem;
 		font-stretch: 125%;
 		font-weight: 700;
 		letter-spacing: -0.01em;
 		line-height: 1;
+		text-decoration: none;
 		white-space: nowrap;
+	}
+
+	.ice-mark:focus-visible {
+		outline-offset: -0.375rem;
 	}
 
 	.ice-sections {
@@ -391,12 +329,6 @@
 			inset-inline: 0.5rem;
 			top: -0.0625rem;
 			bottom: auto;
-		}
-	}
-
-	@media (min-width: 1200px) {
-		.ice {
-			--gi-edge: 1.875rem;
 		}
 	}
 </style>

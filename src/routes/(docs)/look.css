@@ -1,0 +1,79 @@
+/*
+ * The look of Glowing Ice (clear ice: glacier white, deep arctic ink, a cyan glow for what is
+ * current or focused, and panels cut at one corner like a facet), for what stands in `.ice`:
+ * the docs, and the landing page before them.
+ */
+
+/* Archivo (wdth 62–125, wght 100–900) and Martian Mono (wdth 75–112.5, wght 100–800),
+   self-hosted under SIL OFL (fonts/), latin subset. Not preloaded: a
+   page swaps its face in harmlessly, and on a client-side visit a preload would
+   only fetch the file a second time. */
+@font-face {
+	font-family: 'Archivo';
+	font-weight: 100 900;
+	font-stretch: 62% 125%;
+	font-display: swap;
+	src: url('./fonts/archivo-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family: 'Martian Mono';
+	font-weight: 100 800;
+	font-stretch: 75% 112.5%;
+	font-display: swap;
+	src: url('./fonts/martian-mono-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.ice {
+	--gi-ground: #f1f8fa;
+	--gi-frost: #e0eff4;
+	--gi-line: #b8d8e2;
+	--gi-ink: #06242e;
+	--gi-ink-2: #34606f;
+	--gi-link: #006a83;
+	--gi-glow: #00b4d8;
+	/* Focus rings need 3:1 against the ground; the glow alone has 2.3:1. */
+	--gi-focus: #00809c;
+	--gi-deep: #062630;
+	--gi-deep-ink: #d8f4fb;
+	--gi-deep-dim: #8dbccb;
+	/* A condition that failed, on deep ice: the one warm note. */
+	--gi-miss: #ffb59e;
+	--gi-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+	--gi-mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+	--gi-edge: 1.25rem;
+	/* Panels lose one corner, like a facet. The demo's `grow` lands on it (demoRules.js). */
+	--gi-cut: 0.875rem;
+	--gi-facet: polygon(0 0, calc(100% - var(--gi-cut)) 0, 100% var(--gi-cut), 100% 100%, 0 100%);
+
+	background: var(--gi-ground);
+	color: var(--gi-ink);
+	color-scheme: light;
+	font-family: var(--gi-sans);
+	font-size: 1rem;
+	font-stretch: 100%;
+	font-weight: 400;
+	line-height: 1.6;
+}
+
+.ice ::selection {
+	background: var(--gi-glow);
+	color: var(--gi-ink);
+}
+
+.ice :focus-visible {
+	outline: 0.125rem solid var(--gi-focus);
+	outline-offset: 0.125rem;
+}
+
+@media (min-width: 1200px) {
+	.ice {
+		--gi-edge: 1.875rem;
+	}
+}

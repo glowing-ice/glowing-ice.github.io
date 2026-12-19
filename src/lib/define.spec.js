@@ -40,11 +40,14 @@ describe('defineRules', () => {
 
 describe('the types of defineRules', () => {
 	it("know the app's route ids", () => {
-		defineRules([{ toRouteId: '/(docs)/rules' }, { fromRouteId: ['/(docs)', '/(docs)/scope'] }]);
+		defineRules([
+			{ toRouteId: '/(docs)/rules' },
+			{ fromRouteId: ['/(docs)/guide', '/(docs)/scope'] }
+		]);
 		// @ts-expect-error misspelled
 		defineRules([{ toRouteId: '/(docs)/rulse' }]);
 		// @ts-expect-error misspelled, in a list
-		defineRules([{ fromRouteId: ['/(docs)', '/(docs)/scoop'] }]);
+		defineRules([{ fromRouteId: ['/(docs)/guide', '/(docs)/scoop'] }]);
 	});
 
 	it("know a transition's params", () => {
@@ -70,14 +73,14 @@ describe('the types of defineRules', () => {
 		defineRules([
 			{ direction: 'back' },
 			{
-				fromRouteId: '/(docs)',
+				fromRouteId: '/(docs)/guide',
 				toRouteId: '/(docs)/demo/[stage]',
-				when: ({ from, to }) => to.params.stage === 'floe' && from.route.id === '/(docs)'
+				when: ({ from, to }) => to.params.stage === 'floe' && from.route.id === '/(docs)/guide'
 			},
 			// @ts-expect-error that route has no such param
 			{ toRouteId: '/(docs)/demo/[stage]', when: ({ to }) => to.params.step === '1' },
 			// @ts-expect-error a rule that doesn't name where it leaves may have nowhere
-			{ toRouteId: '/(docs)', when: ({ from }) => from.url.pathname === '/' }
+			{ toRouteId: '/(docs)/guide', when: ({ from }) => from.url.pathname === '/' }
 		]);
 	});
 });

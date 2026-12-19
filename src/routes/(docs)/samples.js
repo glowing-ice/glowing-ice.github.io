@@ -4,6 +4,12 @@
 
 export const INSTALL = `npm install glowing-ice@next`;
 
+export const BREAK_UP = `{
+	fromRouteId: '/',
+	intro: { function: scale, params: { start: 0.94, opacity: 1 } },
+	outro: { function: breakUp }
+}`;
+
 export const LAYOUT = `<script>
 	import { GlowingIce } from 'glowing-ice';
 	import rules from './transitionRules.js';

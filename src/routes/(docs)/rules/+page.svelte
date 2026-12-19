@@ -161,7 +161,7 @@
 			A side with no transition is instant: an old page with no way out leaves at once, so the new
 			page should cover it, or the reader sees it vanish. The arriving page stands above the leaving
 			one. Any Svelte transition works, with its own <code>params</code>, and so does one
-			<a href="{hrefOf()}#your-own">of your own</a>.
+			<a href="{hrefOf('guide')}#your-own">of your own</a>.
 		</p>
 
 		<h2>Hooks</h2>
