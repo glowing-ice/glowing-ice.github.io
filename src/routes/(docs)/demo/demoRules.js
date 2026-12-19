@@ -10,7 +10,8 @@ import { stageIndex } from './stages.js';
  * The demo's own rules, for the PageTransitions in demo/+layout.svelte. Every navigation inside
  * the demo is one of four: into a form of ice from the field, back out to the field, or on
  * to a larger or smaller form. Each rule carries a `name` and a `how` of its own, and hooks
- * that tell the strip above the demo when it plays.
+ * that tell the strip above the demo when it plays. Its `cue` is how it sounds (sounds.svelte.js):
+ * stepping back to a smaller form falls, though it is a link like the others.
  */
 
 export const DEMO = `${DOCS}/demo`;
@@ -26,6 +27,7 @@ const CUT = 0.875;
 const RULES = defineRules([
 	{
 		name: 'Dive in',
+		cue: { direction: 'forward', emphasis: 'strong' },
 		how: 'The form grows out of its tile; the field sinks back and dims.',
 		fromRouteId: DEMO,
 		toRouteId: STAGE,
@@ -34,6 +36,7 @@ const RULES = defineRules([
 	},
 	{
 		name: 'Surface',
+		cue: { direction: 'back', emphasis: 'strong' },
 		how: 'The form shrinks back into its tile; the field brightens under it.',
 		fromRouteId: STAGE,
 		toRouteId: DEMO,
@@ -42,6 +45,7 @@ const RULES = defineRules([
 	},
 	{
 		name: 'Onward',
+		cue: { direction: 'forward' },
 		how: 'A larger form slides in from the right, over the one before.',
 		fromRouteId: STAGE,
 		toRouteId: STAGE,
@@ -51,6 +55,7 @@ const RULES = defineRules([
 	},
 	{
 		name: 'Backward',
+		cue: { direction: 'back' },
 		how: 'A smaller form slides in from the left, over the one after.',
 		fromRouteId: STAGE,
 		toRouteId: STAGE,

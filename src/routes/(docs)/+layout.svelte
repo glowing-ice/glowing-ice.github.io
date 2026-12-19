@@ -12,6 +12,7 @@
 	import { PageTransitions, within } from '#lib';
 	import docsRules from './docsRules.js';
 	import { DOCS, hrefOf } from './place.js';
+	import SoundButton from './SoundButton.svelte';
 	import './reset.css';
 	import './look.css';
 
@@ -43,6 +44,7 @@
 				{/each}
 			</ul>
 		</nav>
+		<SoundButton />
 	</header>
 
 	<div class="ice-stage">
@@ -103,8 +105,7 @@
 	.ice-bar {
 		display: flex;
 		align-items: stretch;
-		justify-content: space-between;
-		gap: 1.5rem;
+		gap: 0.5rem;
 		height: 3.25rem;
 		padding-inline: var(--gi-edge);
 		border-bottom: 0.0625rem solid var(--gi-line);
@@ -125,6 +126,10 @@
 
 	.ice-mark:focus-visible {
 		outline-offset: -0.375rem;
+	}
+
+	nav {
+		margin-left: auto;
 	}
 
 	.ice-sections {
@@ -302,6 +307,7 @@
 	@media (orientation: portrait) {
 		.ice-bar {
 			order: 1;
+			gap: 0;
 			height: 3.5rem;
 			padding-inline: 0;
 			border-top: 0.0625rem solid var(--gi-line);

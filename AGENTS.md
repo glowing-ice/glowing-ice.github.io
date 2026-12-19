@@ -66,6 +66,8 @@ they are documentation for users too.
 - The landing page, `src/routes/+page.svelte`, stands outside the docs. A `PageTransitions` in the root
   layout plays the way from it into them and back (`siteRules.js`, `break-up.js`), and the docs' own
   plays the rest.
+- Its sounds are by `cuelume-svelte`, and off until a visitor turns them on (`(docs)/sounds.svelte.js`).
+  A rule's `cue` says how its passage sounds. The library has no sound, and no need to know of it.
 - It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports
   `glowing-ice`, as theirs would.
 - What the library does is described in the README, the guide (`src/routes/(docs)/guide/+page.svelte`), its

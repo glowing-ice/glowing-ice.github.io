@@ -2,16 +2,23 @@
 	/*
 	 * The site around the docs: the head, a frame as tall as the window, which the docs need to
 	 * scroll their pages on stages, and a PageTransitions for the way from the landing page into the
-	 * docs and back. The docs' own, deeper in, plays the rest.
+	 * docs and back. The docs' own, deeper in, plays the rest. And the site's sounds, if a visitor
+	 * turns them on.
 	 */
+	import { onMount } from 'svelte';
+	import { InteractionSounds } from 'cuelume-svelte';
 	import { page } from '$app/state';
 	import { PageTransitions } from '#lib';
 	import { MARKDOWN, METADATA } from './(docs)/metadata.js';
 	import { DOCS, hrefOf } from './(docs)/place.js';
+	import { cueOf, soundBy, sounds } from './(docs)/sounds.svelte.js';
 	import siteRules from './siteRules.js';
 	import './app.css';
 
 	let { children } = $props();
+
+	onMount(sounds.start);
+	$effect(() => soundBy(siteRules));
 
 	const LOST = { title: 'Glowing Ice — Page Not Found', description: METADATA['/'].description };
 	const meta = $derived(
@@ -36,6 +43,8 @@
 	<meta property="og:url" content={address} />
 	<meta name="twitter:card" content="summary" />
 </svelte:head>
+
+<InteractionSounds volume={0.5} navigate={cueOf} />
 
 <div class="window">
 	<PageTransitions rules={siteRules}>

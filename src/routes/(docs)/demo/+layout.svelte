@@ -9,11 +9,14 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { PageTransitions, passageOf, within } from '#lib';
 	import { DOCS } from '../place.js';
+	import { soundBy } from '../sounds.svelte.js';
 	import demoRules, { DEMO, SLOW, STAGE } from './demoRules.js';
 	import { live } from './live.svelte.js';
 	import { STAGES } from './stages.js';
 
 	let { children } = $props();
+
+	$effect(() => soundBy(demoRules));
 
 	let slow = $state(false);
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');

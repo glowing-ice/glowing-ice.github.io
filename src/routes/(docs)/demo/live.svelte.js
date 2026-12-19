@@ -3,7 +3,7 @@
  * report it themselves, through their hooks.
  */
 
-/** @typedef {import('#lib').Rule & { name: string, how: string }} NamedRule */
+/** @typedef {import('../sounds.svelte.js').SoundingRule & { name: string, how: string }} NamedRule */
 
 export const live = $state({
 	/** The name of the rule that played last. @type {string | null} */
