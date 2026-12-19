@@ -108,9 +108,8 @@
 
 		<h2>Install</h2>
 		<p>
-			Glowing Ice is a prerelease until SvelteKit takes two changes that <code>scroll</code> needs
-			in browsers without the Navigation API (<a href={hrefOf('scroll')}>what they fix</a>). Until
-			then, install its <code>next</code> version:
+			It needs SvelteKit 3 and Svelte 5. In some older browsers, <code>scroll</code> has
+			<a href={hrefOf('scroll')}>two limits</a> until SvelteKit takes two changes.
 		</p>
 		<Code code={INSTALL} />
 

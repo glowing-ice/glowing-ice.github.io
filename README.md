@@ -10,11 +10,11 @@ for the installed version, and at https://glowing-ice.github.io/llms.txt, as it 
 
 ## Install
 
-Glowing Ice is a prerelease until SvelteKit takes two changes (see [Known limits](#known-limits)).
-Until then, install its `next` version:
+It needs SvelteKit 3 and Svelte 5. In some older browsers, `scroll` has two limits until SvelteKit takes
+two changes (see [Known limits](#known-limits)).
 
 ```bash
-npm install glowing-ice@next
+npm install glowing-ice
 ```
 
 It needs SvelteKit 3 and Svelte 5.
@@ -109,16 +109,16 @@ git push origin package
 
 ### Release
 
-Set the version in `package.json`, date its section in `CHANGELOG.md` (`## 0.1.0 (2027-01-31)`), and
+Set the version in `package.json`, date its section in `CHANGELOG.md` (`## 0.3.0 (2027-01-31)`), and
 commit both to `main`. Then push the version's tag:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.3.0
+git push origin v0.3.0
 ```
 
 Once the tests pass, the package goes to npm and its notes to GitHub. A version such as
-`0.2.0-next.0` goes out under npm's `next` tag, not `latest`.
+`0.3.0-next.0` goes out under npm's `next` tag, not `latest`.
 
 ## Licence
 

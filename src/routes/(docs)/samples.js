@@ -2,7 +2,7 @@
 
 /* The guide */
 
-export const INSTALL = `npm install glowing-ice@next`;
+export const INSTALL = `npm install glowing-ice`;
 
 export const BREAK_UP = `{
 	fromRouteId: '/',

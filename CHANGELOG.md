@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.2.0 (2026-12-19)
 
 The first release: `PageTransitions`, which plays a transition for each navigation, chosen by rules, with
 nested scopes, pages that scroll on stages of their own, and places kept for back and forward. The
