@@ -43,7 +43,7 @@ function inlineCode(code) {
 
 /** @param {string} code @param {string | undefined} file */
 function languageOf(code, file) {
-	if (file?.endsWith('.svelte') || /^</.test(code)) return 'svelte';
+	if (file?.endsWith('.svelte') || /^(<|\{#)/.test(code)) return 'svelte';
 	return /^npm /.test(code) ? 'bash' : 'js';
 }
 

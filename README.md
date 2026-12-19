@@ -40,16 +40,16 @@ Put `PageTransitions` around a layout's children, and list your rules:
 ```js
 // src/routes/transitionRules.js
 import { defineRules } from 'glowing-ice';
-import { fade, fly } from 'svelte/transition';
+import { compose, raw_fade, raw_fly } from 'glowing-ice/transitions';
 
 export default defineRules([
 	// Tried in order: the first rule that matches wins.
 	{
 		toRouteId: '/blog/[slug]',
-		intro: { function: fly, params: { y: 24, duration: 300 } }
+		intro: { function: compose([raw_fly, { y: 24 }], raw_fade) }
 	},
 	// No conditions, so it matches anything: a fallback, last.
-	{ transition: { function: fade, params: { duration: 200 } } }
+	{ transition: { function: raw_fade, params: { duration: 200 } } }
 ]);
 ```
 
@@ -61,13 +61,17 @@ export default defineRules([
   deepest instance whose layout holds both pages.
 - **The page you leave keeps its place** while it goes, however far down it was, and the next one
   starts at its top.
-- **A page can be left before it has arrived.** It goes on from where you see it to where its rule
-  says, whichever Svelte transitions play.
+- **A page can leave before it has arrived.** It leaves from where it is on screen and ends where its
+  rule says. This works with any Svelte transition.
 - **`scroll`** gives each page a stage of its own to scroll on, so the layout around them stays still,
   and back and forward return to where you were. It needs a height to fill: a layout as tall as the
   window.
-- **`glowing-ice/transitions`** has three to start with: `thaw`, `grow` (a page grows out of the
-  tile that leads to it) and `sink`. `grow` finds its two ends by `data-gi-grow-tile` on the tile and
+- **`raw_fly`, `raw_scale`, `raw_fade` and `raw_blur`** replace Svelte's `fly`, `scale`, `fade` and
+  `blur`. Don't use those for page transitions: they change the opacity you ask for, and they can't be
+  combined. The raw ones use your values exactly, and `compose` makes one transition out of several
+  ([compare them](https://glowing-ice.github.io/transitions)).
+- **`glowing-ice/transitions`** has three more: `gi_thaw`, `gi_grow` (a page grows out of the tile that
+  leads to it) and `gi_sink`. `gi_grow` finds its two ends by `data-gi-grow-tile` on the tile and
   `data-gi-grow-stage` on the page's picture, with the same name in both.
 - Under `prefers-reduced-motion: reduce`, and after a swipe the browser animated itself, pages
   swap at once.
@@ -77,7 +81,7 @@ export default defineRules([
 In browsers without the Navigation API (Safari before 26.2, Firefox before 147), `scroll` keeps
 places with SvelteKit's `snapshot`. Until SvelteKit takes
 [#18049](https://github.com/sveltejs/kit/pull/18049) and
-[#18046](https://github.com/sveltejs/kit/pull/18046), `grow` can't find a tile that was scrolled to
+[#18046](https://github.com/sveltejs/kit/pull/18046), `gi_grow` can't find a tile that was scrolled to
 when going back there, and a step back across a `#heading` link doesn't return to its place.
 
 ## Develop

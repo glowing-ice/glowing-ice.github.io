@@ -8,7 +8,7 @@
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { within } from '#lib';
-	import { thaw } from '#lib/transitions.js';
+	import { gi_thaw } from '#lib/transitions.js';
 	import Choices from '../Choices.svelte';
 
 	const APP = '/(app)';
@@ -70,7 +70,7 @@
 	/** @param {Element} node */
 	function pass(node) {
 		if (quiet || reducedMotion.current) return { duration: 0 };
-		return thaw(node, { duration: 700, y: 0.5, amount: 4 });
+		return gi_thaw(node, { duration: 700, y: 0.5, amount: 4 });
 	}
 
 	/** @param {number} depth */

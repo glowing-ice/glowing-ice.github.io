@@ -227,7 +227,7 @@
 
 	/**
 	 * Lets a transition measure with both pages where they are about to be. One that returns a
-	 * function, as `grow` and Svelte's `crossfade` do, measures before SvelteKit scrolls. So the
+	 * function, as `gi_grow` and Svelte's `crossfade` do, measures before SvelteKit scrolls. So the
 	 * window is scrolled for it, and then put back: the scroll itself stays SvelteKit's, which a
 	 * link can tell to leave it alone.
 	 * @template T

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { build } from 'vite';
+import { transitions } from './app';
 
 /*
- * `grow`, on two pages of its own: a field with a tile, and a form with a plate, each scrolling
+ * `gi_grow`, on two pages of its own: a field with a tile, and a form with a plate, each scrolling
  * on its stage. It is called as Svelte calls it, and what it returns is put on the page by
  * hand, so every end of it can be measured standing still.
  */
@@ -14,22 +14,12 @@ type Grow = (
 	options: { direction: 'in' | 'out' }
 ) => () => Transition;
 
-declare const ice: { grow: Grow };
+declare const ice: { gi_grow: Grow };
 
 let library: string;
 
 test.beforeAll(async () => {
-	const built = await build({
-		configFile: false,
-		logLevel: 'error',
-		build: {
-			write: false,
-			lib: { entry: 'src/lib/transitions.js', name: 'ice', formats: ['iife'] }
-		}
-	});
-	const [bundle] = [built].flat();
-	if (!('output' in bundle)) throw new Error('Vite built nothing');
-	library = bundle.output[0].code;
+	library = await transitions();
 });
 
 interface Scene {
@@ -66,7 +56,7 @@ async function set(page: Page, { tile = TILE, plate = PLATE, picture = '', flat 
 }
 
 /**
- * Plays the form's `grow`, and stands it at its small end. Reports whether it grew (or thawed),
+ * Plays the form's `gi_grow`, and stands it at its small end. Reports whether it grew (or thawed),
  * and the corners of what shows of the page then, on screen, beside the tile's.
  */
 function small(
@@ -78,7 +68,7 @@ function small(
 		([direction, params]) => {
 			const form = document.querySelector<HTMLElement>('#form')!;
 			const tile = document.querySelector('[data-gi-grow-tile]')!;
-			const { css, tick } = ice.grow(form, params, { direction })();
+			const { css, tick } = ice.gi_grow(form, params, { direction })();
 			const drawn = css(0, 1);
 			const box = form.getBoundingClientRect();
 			form.style.cssText += `; ${drawn}`;
@@ -125,7 +115,7 @@ function expectCorners(actual: number[][], expected: number[][]) {
 	});
 }
 
-test.describe('grow', () => {
+test.describe('gi_grow', () => {
 	for (const direction of ['in', 'out'] as const) {
 		test(`lies exactly over the tile at its small end, going ${direction}`, async ({ page }) => {
 			await set(page);
@@ -140,7 +130,9 @@ test.describe('grow', () => {
 	test('fills its stage at its large end', async ({ page }) => {
 		await set(page);
 		const css = await page.evaluate(() =>
-			ice.grow(document.querySelector<HTMLElement>('#form')!, {}, { direction: 'in' })().css(1, 0)
+			ice
+				.gi_grow(document.querySelector<HTMLElement>('#form')!, {}, { direction: 'in' })()
+				.css(1, 0)
 		);
 		expect(css).toContain('transform: translate(0px, 0px) scale(1)');
 		const { width, height } = (await page.locator('#form').boundingBox())!;
@@ -201,10 +193,10 @@ test.describe('grow', () => {
 					100 * Math.max(r.width / 300, r.height / 200)
 				];
 			};
-			const coming = ice.grow(form, {}, { direction: 'in' })();
+			const coming = ice.gi_grow(form, {}, { direction: 'in' })();
 			coming.tick!(0.5, 0.5);
 			const before = drawn('[data-gi-grow-stage]');
-			const going = ice.grow(form, {}, { direction: 'out' })();
+			const going = ice.gi_grow(form, {}, { direction: 'out' })();
 			going.tick!(1, 0);
 			const after = drawn('[data-gi-grow-stage]');
 			// The way in ends first, and then the way out.
@@ -234,7 +226,7 @@ test.describe('grow', () => {
 			const style = () => [tile.style.transition, tile.style.scale, picture.style.transform];
 			const form = document.querySelector<HTMLElement>('#form')!;
 			const before = style();
-			const { tick } = ice.grow(form, {}, { direction: 'in' })();
+			const { tick } = ice.gi_grow(form, {}, { direction: 'in' })();
 			tick!(0, 1);
 			const during = style();
 			tick!(1, 0);
@@ -249,7 +241,9 @@ test.describe('grow', () => {
 		await set(page);
 		await page.evaluate(() => document.querySelector('[data-gi-grow-tile]')!.remove());
 		const css = await page.evaluate(() =>
-			ice.grow(document.querySelector<HTMLElement>('#form')!, {}, { direction: 'in' })().css(0, 1)
+			ice
+				.gi_grow(document.querySelector<HTMLElement>('#form')!, {}, { direction: 'in' })()
+				.css(0, 1)
 		);
 		expect(css).toContain('blur');
 	});

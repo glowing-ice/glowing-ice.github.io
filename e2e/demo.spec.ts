@@ -91,14 +91,14 @@ test.describe("The demo's rules", () => {
 		await page.getByRole('button', { name: 'Slow motion' }).click();
 
 		const onward = await pass(page, () => page.click('a[rel=next]'));
-		expect(onward.arriving.first.transform).toContain('translate(100%');
-		expect(onward.leaving.last.transform).toContain('translate(-30%');
+		expect(onward.arriving.first.translate).toMatch(/(^|[^-])100%/);
+		expect(onward.leaving.last.translate).toContain('-30%');
 		await expect(played(page)).toHaveText('Onward');
 		await land(page);
 
 		const backward = await pass(page, () => page.keyboard.press('ArrowLeft'));
-		expect(backward.arriving.first.transform).toContain('translate(-100%');
-		expect(backward.leaving.last.transform).toContain('translate(30%');
+		expect(backward.arriving.first.translate).toContain('-100%');
+		expect(backward.leaving.last.translate).toMatch(/(^|[^-])30%/);
 		await expect(played(page)).toHaveText('Backward');
 	});
 

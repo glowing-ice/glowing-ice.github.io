@@ -34,7 +34,7 @@ const inPieces = new WeakMap();
  * @param {{ delay?: number, duration?: number }} [params]
  * @param {{ direction?: 'in' | 'out' | 'both' }} [options]
  */
-export function breakUp(node, { delay = 0, duration = 1100 } = {}, { direction = 'out' } = {}) {
+export function breakUp(node, { delay = 0, duration = 650 } = {}, { direction = 'out' } = {}) {
 	// It breaks up over the page it leads to, which a page arriving would cover.
 	if (direction === 'out') node.style.zIndex = '2';
 	// A page arrives on its stage, and leaves by the box around it.

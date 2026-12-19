@@ -103,7 +103,9 @@
 		<!-- The file scrolls sideways on a narrow screen, so it takes keyboard focus. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="gi-code file-body" tabindex="0" role="group" aria-label="The journal's rules">
-			{@render line("import { fade, fly, scale } from 'svelte/transition';")}
+			{@render line(
+				"import { compose, raw_fade, raw_fly, raw_scale } from 'glowing-ice/transitions';"
+			)}
 			{@render line('')}
 			{@render line('export default [')}
 			{#each JOURNAL as shown, index (shown.rule.name)}

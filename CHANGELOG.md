@@ -5,17 +5,23 @@
 The first release: `PageTransitions`, which plays a transition for each navigation, chosen by rules, with
 nested scopes, pages that scroll on stages of their own, and places kept for back and forward. The
 rule matcher (`matchRule`, `checkRule`, `passageOf`, `within`) comes from `glowing-ice`, and the
-transitions `thaw`, `grow` and `sink` from `glowing-ice/transitions`.
+transitions `raw_fly`, `raw_scale`, `raw_fade`, `raw_blur`, `gi_thaw`, `gi_grow` and `gi_sink`, and
+`compose`, from `glowing-ice/transitions`.
 
 When the document scrolls, the page being left keeps its place on screen while it goes, where it used
-to jump to its top, and `grow` finds its tile however far down it is.
+to jump to its top, and `gi_grow` finds its tile however far down it is.
 
-A page told to leave while it still arrives goes on from where it is seen to where its rule says,
-where it used to jump, or to end off its mark. For that, each page stands in two boxes: its stage, and
-a `.glowing-ice-page` around it. A transition gets the outer one when the page leaves, and
-`onoutrostart` and `onoutroend` have it as their `currentTarget`.
+The `raw_` functions replace Svelte's `fly`, `scale`, `fade` and `blur`, which change the opacity you
+ask for and can't be combined. Going out, the page ends at exactly the values you give. Coming in, it
+starts from them. Each function does one thing, and `compose` makes one transition out of several.
 
-In the prereleases the component was called `GlowingIce`. It still answers to that name.
+A page that leaves while it is still arriving no longer jumps or ends in the wrong place. For this,
+each page has a new element, `.glowing-ice-page`, around its `.glowing-ice-stage`. When a page leaves,
+its transition gets the new element as `node`, and `onoutrostart` and `onoutroend` get it as
+`currentTarget`. With `scroll`, `.glowing-ice-stage` is the element that scrolls.
+
+In the prereleases the component was called `GlowingIce`. It still answers to that name. `gi_thaw`,
+`gi_grow` and `gi_sink` were called `thaw`, `grow` and `sink`. Those names no longer work.
 
 Rules are typed against the app they are in: `defineRules` checks a list's route ids, its
 transitions' `params` and what `when` reads, and `scope` takes the route id of a layout.

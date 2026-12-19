@@ -29,10 +29,11 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - When the document scrolls, SvelteKit scrolls it after the pages have swapped. `hold` then moves the
   leaving page by as much the other way, and `inPlace` lets a transition measure as if it had
   already. `e2e/document.spec.ts` runs the site that way.
-- A page stands in two boxes: it leaves by the outer one, `.glowing-ice-page`, and arrives on the inner
-  one, its stage. Svelte's transitions take an element as they find it for how it rests, so on one box
-  a page left while it still arrived would jump, or end off its mark. `e2e/interrupted.spec.ts` guards
-  that, and that Svelte lets the arrival play on as the page leaves.
+- Each page has two elements. The outer one, `.glowing-ice-page`, plays the way out. The inner one,
+  `.glowing-ice-stage`, plays the way in. With only one, a page that leaves while it is still arriving
+  would jump or end in the wrong place, because Svelte's transitions measure the element when they
+  start. `e2e/interrupted.spec.ts` tests this. It also tests that Svelte keeps playing the way in
+  while the page leaves, which Svelte doesn't document.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
 - `define.js` is `defineRules`, which does nothing but carry types. `bun run check` tests them, on
   the `@ts-expect-error` lines in `define.spec.js`, so a change there needs both `check` and a look
@@ -43,6 +44,10 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
   does it instead: two ways to keep in step, and the e2e tests run both.
 - `transitions.js` is an entry of its own, `glowing-ice/transitions`. The component must not import
   it, so an app that brings its own transitions doesn't load it.
+- A transition's name starts with `raw_` if it replaces one of Svelte's, and with `gi_` if it is our own.
+- Use the `raw_` functions and `compose` for transitions, not the functions from `svelte/transition`. The
+  Transitions page explains why. There are two exceptions: the Transitions page itself,
+  which compares them, and the `TWO_BOXES` sample, which is for people who use Svelte's functions.
 - What is public is what `index.js` and `transitions.js` export, the component's props, and the
   `data-gi-grow-tile` and `data-gi-grow-stage` attributes.
 
@@ -75,7 +80,7 @@ they are documentation for users too.
 - It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports
   `glowing-ice`, as theirs would.
 - What the library does is described in the README, the guide (`src/routes/(docs)/guide/+page.svelte`), its
-  Rules, Scope and Scroll pages, and the JSDoc. Change them together.
+  Rules, Scope, Scroll and Transitions pages, and the JSDoc. Change them together.
 - A new page needs an entry in `metadata.js`, in the layout's `sections`, and in `PAGES` in
   `e2e/site.spec.ts`.
 - The pages in `MARKDOWN` (`metadata.js`) are in Markdown too, for agents that use the library: at

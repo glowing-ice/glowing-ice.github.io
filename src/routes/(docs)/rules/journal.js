@@ -1,5 +1,5 @@
-import { fade, fly, scale } from 'svelte/transition';
 import { passageOf } from '#lib';
+import { compose, raw_fade, raw_fly, raw_scale } from '#lib/transitions.js';
 
 /*
  * The Rules page's one example: the rules of a small photo journal (a grid of photos, a page
@@ -35,15 +35,15 @@ export const JOURNAL = [
 			name: 'Open a photo',
 			fromRouteId: '/photos',
 			toRouteId: '/photos/[id]',
-			intro: { function: scale, params: { start: 0.85, duration: 400 } },
-			outro: { function: fade, params: { duration: 400 } }
+			intro: { function: compose([raw_scale, { start: 0.85 }], raw_fade) },
+			outro: { function: raw_fade }
 		},
 		lines: [
 			["name: 'Open a photo',"],
 			["fromRouteId: '/photos',", 'fromRouteId'],
 			["toRouteId: '/photos/[id]',", 'toRouteId'],
-			['intro: { function: scale, params: { start: 0.85, duration: 400 } },'],
-			['outro: { function: fade, params: { duration: 400 } }']
+			['intro: { function: compose([raw_scale, { start: 0.85 }], raw_fade) },'],
+			['outro: { function: raw_fade }']
 		]
 	},
 	{
@@ -52,16 +52,16 @@ export const JOURNAL = [
 			fromRouteId: '/photos/[id]',
 			toRouteId: '/photos/[id]',
 			when: ({ from, to }) => photoOf(to) > photoOf(from),
-			intro: { function: fly, params: { x: '100%', opacity: 1 } },
-			outro: { function: fly, params: { x: '-30%' } }
+			intro: { function: raw_fly, params: { x: '100%' } },
+			outro: { function: compose([raw_fly, { x: '-30%' }], raw_fade) }
 		},
 		lines: [
 			["name: 'Next photo',"],
 			["fromRouteId: '/photos/[id]',", 'fromRouteId'],
 			["toRouteId: '/photos/[id]',", 'toRouteId'],
 			['when: ({ from, to }) => +to.params.id > +from.params.id,', 'when'],
-			["intro: { function: fly, params: { x: '100%', opacity: 1 } },"],
-			["outro: { function: fly, params: { x: '-30%' } }"]
+			["intro: { function: raw_fly, params: { x: '100%' } },"],
+			["outro: { function: compose([raw_fly, { x: '-30%' }], raw_fade) }"]
 		]
 	},
 	{
@@ -70,36 +70,36 @@ export const JOURNAL = [
 			fromRouteId: '/photos/[id]',
 			toRouteId: '/photos/[id]',
 			when: ({ from, to }) => photoOf(to) < photoOf(from),
-			intro: { function: fly, params: { x: '-100%', opacity: 1 } },
-			outro: { function: fly, params: { x: '30%' } }
+			intro: { function: raw_fly, params: { x: '-100%' } },
+			outro: { function: compose([raw_fly, { x: '30%' }], raw_fade) }
 		},
 		lines: [
 			["name: 'Previous photo',"],
 			["fromRouteId: '/photos/[id]',", 'fromRouteId'],
 			["toRouteId: '/photos/[id]',", 'toRouteId'],
 			['when: ({ from, to }) => +to.params.id < +from.params.id,', 'when'],
-			["intro: { function: fly, params: { x: '-100%', opacity: 1 } },"],
-			["outro: { function: fly, params: { x: '30%' } }"]
+			["intro: { function: raw_fly, params: { x: '-100%' } },"],
+			["outro: { function: compose([raw_fly, { x: '30%' }], raw_fade) }"]
 		]
 	},
 	{
 		rule: {
 			name: 'Back',
 			direction: 'back',
-			transition: { function: fly, params: { x: -48 } }
+			transition: { function: compose([raw_fly, { x: -48 }], raw_fade) }
 		},
 		lines: [
 			["name: 'Back',"],
 			["direction: 'back',", 'direction'],
-			['transition: { function: fly, params: { x: -48 } }']
+			['transition: { function: compose([raw_fly, { x: -48 }], raw_fade) }']
 		]
 	},
 	{
 		rule: {
 			name: 'Everything else',
-			transition: { function: fade }
+			transition: { function: raw_fade }
 		},
-		lines: [["name: 'Everything else',"], ['transition: { function: fade }']]
+		lines: [["name: 'Everything else',"], ['transition: { function: raw_fade }']]
 	}
 ];
 

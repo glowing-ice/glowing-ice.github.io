@@ -24,8 +24,8 @@
  */
 
 /**
- * The event a rule's hooks get, as Svelte sends it: `currentTarget` is the page's stage as it comes
- * in, and the box around its stage as it goes out.
+ * The event a rule's hooks get, as Svelte sends it: `currentTarget` is the page's
+ * `.glowing-ice-stage` when it comes in, and the `.glowing-ice-page` around that when it goes out.
  * @typedef {CustomEvent<null> & { currentTarget: EventTarget & HTMLElement }} StageEvent
  */
 

@@ -9,8 +9,8 @@ What comes next, in order. What would be awkward to change once people depend on
 [#18046](https://github.com/sveltejs/kit/pull/18046) and
 [#18049](https://github.com/sveltejs/kit/pull/18049).
 
-1. **The wrappers around a page.** `PageTransitions` puts its pages in a `.glowing-ice`, and in it each
-   page in two boxes, a `.glowing-ice-page` it leaves by and a `.glowing-ice-stage` it arrives on. Both
+1. **The wrappers around a page.** `PageTransitions` puts its pages in a `.glowing-ice`. In it, each page has two elements:
+   `.glowing-ice-page`, which plays the way out, and inside it `.glowing-ice-stage`, which plays the way in. Both
    have `position: absolute`, so that two pages can share the place while they pass. An absolute page
    gives its wrapper no height. Unless the layout gives it one, the wrapper is
    0 px tall, and a footer after it lands on top of the page. What works in a trial: the page
@@ -36,8 +36,7 @@ What comes next, in order. What would be awkward to change once people depend on
    puts `PageTransitions` in the root layout. The Svelte CLI takes an add-on from a
    package's own `./sv` entry. The package must then name `sv` as a peer dependency, but an optional
    one will do, so no app has to install it: `cuelume-svelte` does it this way.
-6. **More transitions.** One or two at a time, as each is public for good. First, the slide to the
-   left or right that the demo builds by hand from `fly`.
+6. **More transitions.** One or two at a time, as each is public for good, and built on the `raw_` functions where they will do.
 7. **Rules that compose.** Lists already do: `[...docsRules, ...rules]`. What is missing is one
    condition shared by several rules, and a passage and its way back made together. Both make plain
    rules, so the matcher and the checker need not know of them.
@@ -46,5 +45,5 @@ What comes next, in order. What would be awkward to change once people depend on
 
 - **Loading transitions as they are needed.** SvelteKit holds a navigation until the promise
   `onNavigate` returns is settled, so a slow download would look like a link that doesn't work. There
-  is little to win: the three transitions are about 5 kB together, gzipped.
+  is little to win: the transitions are about 3 kB together, gzipped.
 - **An ESLint plugin for rules.** Typed route ids and `verifyRules` find most of what it would.

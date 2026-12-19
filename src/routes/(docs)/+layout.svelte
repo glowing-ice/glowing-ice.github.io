@@ -1,6 +1,6 @@
 <script>
 	/*
-	 * The Glowing Ice docs: a guide, rules by example, scope, scroll and a demo, in a look of
+	 * The Glowing Ice docs: a guide, rules by example, scope, scroll, transitions and a demo, in a look of
 	 * their own (look.css). They bring what they need (type, a reset, titles for the head in
 	 * metadata.js), so they can stand in any app as tall as its window.
 	 *
@@ -23,6 +23,7 @@
 		{ label: 'Rules', href: hrefOf('rules'), route: `${DOCS}/rules` },
 		{ label: 'Scope', href: hrefOf('scope'), route: `${DOCS}/scope` },
 		{ label: 'Scroll', href: hrefOf('scroll'), route: `${DOCS}/scroll` },
+		{ label: 'Transitions', href: hrefOf('transitions'), route: `${DOCS}/transitions` },
 		{ label: 'Demo', href: hrefOf('demo'), route: `${DOCS}/demo` }
 	];
 
@@ -326,7 +327,8 @@
 
 		.ice-section {
 			flex: 1;
-			padding-inline: 0.25rem;
+			/* They share what room there is; this is what is left between them on the smallest. */
+			padding-inline: 0.125rem;
 			font-size: 0.9375rem;
 			font-stretch: 100%;
 		}
@@ -335,6 +337,13 @@
 			inset-inline: 0.5rem;
 			top: -0.0625rem;
 			bottom: auto;
+		}
+	}
+
+	/* The names don't fit a small phone at their normal width, so they get a narrower one. */
+	@media (orientation: portrait) and (max-width: 23rem) {
+		.ice-section {
+			font-stretch: 80%;
 		}
 	}
 </style>

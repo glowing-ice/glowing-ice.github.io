@@ -48,7 +48,7 @@
 	--gi-sans: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
 	--gi-mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 	--gi-edge: 1.25rem;
-	/* Panels lose one corner, like a facet. The demo's `grow` lands on it (demoRules.js). */
+	/* Panels lose one corner, like a facet. The demo's `gi_grow` lands on it (demoRules.js). */
 	--gi-cut: 0.875rem;
 	--gi-facet: polygon(0 0, calc(100% - var(--gi-cut)) 0, 100% var(--gi-cut), 100% 100%, 0 100%);
 

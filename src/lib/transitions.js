@@ -5,6 +5,186 @@ import { expoOut } from 'svelte/easing';
  * an app's own would be, with nothing here the component needs.
  */
 
+/*
+ * The `raw_` functions do what Svelte's `fly`, `scale`, `fade` and `blur` do, with two differences.
+ * The element ends at exactly the value you give, or starts from it when it comes in. And each
+ * function sets one CSS property of its own, so `compose` can put them together.
+ *
+ * They start from what is on screen, even in the middle of another transition.
+ */
+
+/**
+ * Moves an element. It doesn't fade it, as Svelte's `fly` does: add `raw_fade` for that.
+ * @param {Element} node
+ * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, x?: number | string, y?: number | string }} [params]
+ *   `x` and `y` are in px, or a string with a unit: `'100%'` is the element's own width or height.
+ */
+export function raw_fly(node, { delay = 0, duration = 420, easing = expoOut, x, y } = {}) {
+	const { translate } = getComputedStyle(node);
+	// One length or two. Each may have spaces in it: `calc(50% + 8px) 0px`.
+	const [left = '0px', top = '0px'] =
+		translate === 'none' ? [] : (translate.match(/(?:[^\s(]|\([^)]*\))+/g) ?? []);
+	const [across, down] = [along(left, x), along(top, y)];
+	return {
+		delay,
+		duration,
+		easing,
+		css: (/** @type {number} */ t, /** @type {number} */ u) =>
+			`translate: ${across(t, u)} ${down(t, u)}`
+	};
+}
+
+/**
+ * Resizes an element. It doesn't fade it, as Svelte's `scale` does: add `raw_fade` for that.
+ * @param {Element} node
+ * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, start?: number }} [params]
+ *   `start` is the size it comes in from, or goes out to: 1 is its full size.
+ */
+export function raw_scale(node, { delay = 0, duration = 420, easing = expoOut, start = 0 } = {}) {
+	const { scale } = getComputedStyle(node);
+	const [wide, high = wide] = scale === 'none' ? [1] : scale.split(' ').map(Number);
+	return {
+		delay,
+		duration,
+		easing,
+		css: (/** @type {number} */ t, /** @type {number} */ u) =>
+			`scale: ${wide * t + start * u} ${high * t + start * u}`
+	};
+}
+
+/**
+ * Fades an element. With `opacity: 1`, a page going out stays fully visible until the transition
+ * ends, so that another can come in on top of it.
+ * @param {Element} node
+ * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, opacity?: number }} [params]
+ *   `opacity` is the opacity it comes in from, or goes out to.
+ */
+export function raw_fade(node, { delay = 0, duration = 420, easing = expoOut, opacity = 0 } = {}) {
+	const shown = Number(getComputedStyle(node).opacity);
+	return {
+		delay,
+		duration,
+		easing,
+		css: (/** @type {number} */ t, /** @type {number} */ u) => `opacity: ${shown * t + opacity * u}`
+	};
+}
+
+/**
+ * Blurs an element. It doesn't fade it, as Svelte's `blur` does: add `raw_fade` for that.
+ * @param {Element} node
+ * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, amount?: number }} [params]
+ *   `amount` is the blur it comes in from, or goes out to, in px.
+ */
+export function raw_blur(node, { delay = 0, duration = 420, easing = expoOut, amount = 5 } = {}) {
+	const { filter } = getComputedStyle(node);
+	const own = /blur\(([-\d.e]+)px\)/;
+	const blurred = Number(own.exec(filter)?.[1] ?? 0);
+	// The element keeps its other filters.
+	const others = filter === 'none' ? '' : filter.replace(own, '').trim();
+	return {
+		delay,
+		duration,
+		easing,
+		css: (/** @type {number} */ t, /** @type {number} */ u) =>
+			`filter: ${others} blur(${blurred * t + amount * u}px)`
+	};
+}
+
+/**
+ * A Svelte transition, or any function that works like one.
+ * @template P
+ * @typedef {(node: any, params?: P, options?: { direction: 'in' | 'out' | 'both' }) => import('svelte/transition').TransitionConfig | ((options?: any) => import('svelte/transition').TransitionConfig)} Transition
+ */
+
+/**
+ * One part of a `compose`: a transition, or a transition and its params.
+ * @template P
+ * @typedef {Transition<P> | [transition: Transition<P>, params: NoInfer<P>]} Part
+ */
+
+/**
+ * Makes one transition out of several, which play together:
+ * `compose([raw_fly, { x: '-30%' }], raw_fade)`.
+ *
+ * Params given to the result, such as `duration`, go to every part. A part's own params come first,
+ * so each can have a `delay`, a `duration` and an `easing` of its own. The whole takes as long as the
+ * part that ends last.
+ *
+ * Any transition can be a part. If two parts set the same CSS property, only the last one shows.
+ * Svelte's `fly` and `scale` do that: both set `transform`.
+ * @template {any[]} P
+ * @param {{ [I in keyof P]: Part<P[I]> }} parts
+ */
+export function compose(...parts) {
+	/**
+	 * @param {Element} node
+	 * @param {{ delay?: number, duration?: number, easing?: (t: number) => number }} [params]
+	 * @param {{ direction: 'in' | 'out' | 'both' }} [options]
+	 */
+	return (node, params = {}, options = { direction: 'in' }) => {
+		const played = parts.map((part) => {
+			const [transition, own] = Array.isArray(part) ? part : [part, {}];
+			return transition(node, { ...params, ...own }, options);
+		});
+		if (!played.some((each) => typeof each === 'function')) {
+			return together(/** @type {any[]} */ (played), options.direction);
+		}
+		// Svelte calls such a function a moment later, when both pages are there to measure.
+		return (way = options) =>
+			together(
+				played.map((each) => (typeof each === 'function' ? each(way) : each)),
+				way.direction
+			);
+	};
+}
+
+/**
+ * Plays several transitions as one. Svelte gives the whole its progress, and each part gets its own
+ * from that, by its own delay, duration and easing.
+ * @param {import('svelte/transition').TransitionConfig[]} parts
+ * @param {'in' | 'out' | 'both'} direction
+ * @returns {import('svelte/transition').TransitionConfig}
+ */
+function together(parts, direction) {
+	const duration = Math.max(0, ...parts.map((part) => (part.delay ?? 0) + (part.duration ?? 0)));
+
+	/** How far each part is. `t` goes evenly from 0 to 1 on the way in, and back on the way out. */
+	const progress = (/** @type {number} */ t) => {
+		const gone = direction === 'out' ? 1 - t : t;
+		return parts.map(({ delay = 0, duration: own = 0, easing = (x) => x }) => {
+			const past = gone * duration - delay;
+			const done = easing(gone === 1 || past >= own ? 1 : Math.max(0, past / own));
+			return direction === 'out' ? 1 - done : done;
+		});
+	};
+
+	return {
+		duration,
+		css: parts.some((part) => part.css)
+			? (/** @type {number} */ t) =>
+					progress(t)
+						// Svelte stops reading at an empty declaration, so there must be none between two.
+						.map((own, i) => parts[i].css?.(own, 1 - own).replace(/[;\s]+$/, ''))
+						.filter(Boolean)
+						.join('; ')
+			: undefined,
+		tick: parts.some((part) => part.tick)
+			? (/** @type {number} */ t) => progress(t).forEach((own, i) => parts[i].tick?.(own, 1 - own))
+			: undefined
+	};
+}
+
+/**
+ * A length on its way to another, or staying, without one.
+ * @param {string} from
+ * @param {number | string} [to] In px, if it has no unit.
+ * @returns {(t: number, u: number) => string}
+ */
+function along(from, to = from) {
+	const end = typeof to === 'number' ? `${to}px` : to;
+	return (t, u) => `calc(${from} * ${t} + ${end} * ${u})`;
+}
+
 /**
  * A page thaws into view: from a blur and a small drift to sharp and in place, and freezes
  * the same way on its way out.
@@ -12,7 +192,7 @@ import { expoOut } from 'svelte/easing';
  * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, y?: number, amount?: number }} [params]
  *   `y` is the drift in rem (negative drifts up), `amount` the blur in px.
  */
-export function thaw(
+export function gi_thaw(
 	_node,
 	{ delay = 0, duration = 420, easing = expoOut, y = 0.75, amount = 6 } = {}
 ) {
@@ -57,7 +237,7 @@ export function thaw(
  *   on a tile of that shape.
  * @param {{ direction?: 'in' | 'out' | 'both' }} [options]
  */
-export function grow(
+export function gi_grow(
 	node,
 	{ delay = 0, duration = 620, easing = expoOut, cut = 0, reveal = false } = {},
 	{ direction = 'in' } = {}
@@ -67,7 +247,7 @@ export function grow(
 		const plate = node.querySelector('[data-gi-grow-stage]');
 		const name = plate?.getAttribute('data-gi-grow-stage');
 		const tile = name ? document.querySelector(`[data-gi-grow-tile="${CSS.escape(name)}"]`) : null;
-		if (!plate || !tile) return thaw(node, { delay, duration, easing });
+		if (!plate || !tile) return gi_thaw(node, { delay, duration, easing });
 
 		// The plate is on this page and the tile on the other: coming in, the plate is the end
 		// on the arriving page; going out, the tile is.
@@ -85,7 +265,7 @@ export function grow(
 				ends = measure(node, plate, tile);
 			}
 		}
-		if (!inSight()) return thaw(node, { delay, duration, easing });
+		if (!inSight()) return gi_thaw(node, { delay, duration, easing });
 
 		// The tile holds still, as it is drawn now, till the page has landed. A hover could move
 		// it meanwhile (as a tile's picture that zooms), under a page that measured it once: the field
@@ -160,7 +340,7 @@ export function grow(
  * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, depth?: number, dim?: number }} [params]
  * @param {{ direction?: 'in' | 'out' | 'both' }} [options]
  */
-export function sink(
+export function gi_sink(
 	_node,
 	{ delay = 0, duration = 620, easing = expoOut, depth = 0.05, dim = 0.5 } = {},
 	{ direction = 'out' } = {}

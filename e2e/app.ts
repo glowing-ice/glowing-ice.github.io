@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { build } from 'vite';
 
 /**
  * The stages pages stand on: the site's, the docs' own inside it, and the demo's inside that. A page
@@ -29,4 +30,19 @@ export async function alone(page: Page, stage: string) {
 		(stage) => document.querySelector(stage)?.getAnimations().length === 0,
 		stage
 	);
+}
+
+/** The library's transitions as a script for a page of a test's own, where they are `ice`. */
+export async function transitions() {
+	const built = await build({
+		configFile: false,
+		logLevel: 'error',
+		build: {
+			write: false,
+			lib: { entry: 'src/lib/transitions.js', name: 'ice', formats: ['iife'] }
+		}
+	});
+	const [bundle] = [built].flat();
+	if (!('output' in bundle)) throw new Error('Vite built nothing');
+	return bundle.output[0].code;
 }

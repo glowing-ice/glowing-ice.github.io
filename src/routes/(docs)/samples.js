@@ -6,7 +6,6 @@ export const INSTALL = `npm install glowing-ice@next`;
 
 export const BREAK_UP = `{
 	fromRouteId: '/',
-	intro: { function: scale, params: { start: 0.94, opacity: 1 } },
 	outro: { function: breakUp }
 }`;
 
@@ -22,16 +21,16 @@ export const LAYOUT = `<script>
 </PageTransitions>`;
 
 export const RULES = `import { defineRules } from 'glowing-ice';
-import { fade, fly } from 'svelte/transition';
+import { compose, raw_fade, raw_fly } from 'glowing-ice/transitions';
 
 export default defineRules([
 	// Tried in order: the first rule that matches wins.
 	{
 		toRouteId: '/blog/[slug]',
-		intro: { function: fly, params: { y: 24, duration: 300 } }
+		intro: { function: compose([raw_fly, { y: 24 }], raw_fade) }
 	},
 	// No conditions, so it matches anything: a fallback, last.
-	{ transition: { function: fade, params: { duration: 200 } } }
+	{ transition: { function: raw_fade, params: { duration: 200 } } }
 ]);`;
 
 export const NESTED = `<!-- src/routes/docs/+layout.svelte -->
@@ -40,13 +39,13 @@ export const NESTED = `<!-- src/routes/docs/+layout.svelte -->
 </PageTransitions>`;
 
 export const BACK = `import { defineRules } from 'glowing-ice';
-import { fly } from 'svelte/transition';
+import { compose, raw_fade, raw_fly } from 'glowing-ice/transitions';
 
 export default defineRules([
 	// The browser's back button: the page comes from the left.
-	{ direction: 'back', transition: { function: fly, params: { x: -40 } } },
+	{ direction: 'back', transition: { function: compose([raw_fly, { x: -40 }], raw_fade) } },
 	// Links, goto and the forward button: from the right.
-	{ transition: { function: fly, params: { x: 40 } } }
+	{ transition: { function: compose([raw_fly, { x: 40 }], raw_fade) } }
 ]);`;
 
 export const CUSTOM = `import { expoOut } from 'svelte/easing';
@@ -61,20 +60,20 @@ export function thaw(node, { duration = 420, y = 0.75, amount = 6 } = {}) {
 }`;
 
 export const GROW = `import { defineRules } from 'glowing-ice';
-import { grow, sink } from 'glowing-ice/transitions';
+import { gi_grow, gi_sink } from 'glowing-ice/transitions';
 
 export default defineRules([
 	{
 		fromRouteId: '/photos',
 		toRouteId: '/photos/[id]',
-		intro: { function: grow },
-		outro: { function: sink }
+		intro: { function: gi_grow },
+		outro: { function: gi_sink }
 	},
 	{
 		fromRouteId: '/photos/[id]',
 		toRouteId: '/photos',
-		intro: { function: sink },
-		outro: { function: grow }
+		intro: { function: gi_sink },
+		outro: { function: gi_grow }
 	}
 ]);`;
 
@@ -92,8 +91,8 @@ export const ROUTES = `{
 	name: 'Open a photo',
 	fromRouteId: '/photos',
 	toRouteId: '/photos/[id]',
-	intro: { function: scale, params: { start: 0.85, duration: 400 } },
-	outro: { function: fade, params: { duration: 400 } }
+	intro: { function: compose([raw_scale, { start: 0.85 }], raw_fade) },
+	outro: { function: raw_fade }
 }`;
 
 export const ROUTE_IDS = `// As page.route.id writes them: groups stay in, params stay [named].
@@ -111,7 +110,7 @@ export const CHECKED = `export default defineRules([
 		// Did you mean '/photos/[id]'?
 		toRouteId: '/photo/[id]',
 		intro: {
-			function: fade,
+			function: raw_fade,
 			// Did you mean to write 'duration'?
 			params: { dration: 400 }
 		}
@@ -121,7 +120,7 @@ export const CHECKED = `export default defineRules([
 export const DIRECTION = `{
 	name: 'Back',
 	direction: 'back',
-	transition: { function: fly, params: { x: -48 } }
+	transition: { function: compose([raw_fly, { x: -48 }], raw_fade) }
 }`;
 
 export const WHEN = `{
@@ -129,8 +128,8 @@ export const WHEN = `{
 	fromRouteId: '/photos/[id]',
 	toRouteId: '/photos/[id]',
 	when: ({ from, to }) => +to.params.id > +from.params.id,
-	intro: { function: fly, params: { x: '100%', opacity: 1 } },
-	outro: { function: fly, params: { x: '-30%' } }
+	intro: { function: raw_fly, params: { x: '100%' } },
+	outro: { function: compose([raw_fly, { x: '-30%' }], raw_fade) }
 }`;
 
 export const ORDER = `export default defineRules([
@@ -143,17 +142,17 @@ export const ORDER = `export default defineRules([
 ]);`;
 
 export const SIDES = `// Both ways: the new page fades in, the old one fades out.
-{ transition: { function: fade } }
+{ transition: { function: raw_fade } }
 
 // Each way its own: the photo grows in while the grid fades.
 {
-	intro: { function: scale, params: { start: 0.85, duration: 400 } },
-	outro: { function: fade, params: { duration: 400 } }
+	intro: { function: compose([raw_scale, { start: 0.85 }], raw_fade) },
+	outro: { function: raw_fade }
 }`;
 
 export const HOOKS = `{
 	toRouteId: '/',
-	intro: { function: fly, params: { y: '-100%', opacity: 1 } },
+	intro: { function: raw_fly, params: { y: '-100%' } },
 	// Stack the arriving home page above the page it covers.
 	onintrostart: (event) => (event.currentTarget.style.zIndex = '100')
 }`;
@@ -168,10 +167,35 @@ export const OWN = `{
 const rule = matchRule(rules, passageOf(navigation));
 console.log(rule?.name);`;
 
+export const RAW = `// The new page slides in over the old one, which moves aside and dims.
+{
+	intro: { function: raw_fly, params: { x: '100%' } },
+	outro: { function: compose([raw_fly, { x: '-30%' }], [raw_fade, { opacity: 0.5 }]) }
+}
+
+// The new page fades in on top, and the old one stays fully visible.
+{
+	intro: { function: raw_fade },
+	outro: { function: raw_fade, params: { opacity: 1 } }
+}`;
+
+export const RAW_OVER = `{
+	intro: { function: raw_fade },
+	outro: { function: raw_fade, params: { opacity: 1 } }
+}`;
+
+export const COMPOSE = `<script>
+	import { compose, raw_fly, raw_scale } from 'glowing-ice/transitions';
+
+	const leave = compose([raw_fly, { x: '-30%' }], [raw_scale, { start: 0.7 }]);
+</script>
+
+<div out:leave={{ duration: 400 }}>…</div>`;
+
 export const TWO_BOXES = `{#key view}
-	<!-- Leaves by this box, which is at rest whatever the one inside it does… -->
+	<!-- Plays the way out. It doesn't move while the page arrives. -->
 	<div out:fly={{ x: '-30%', opacity: 0.5 }}>
-		<!-- …and arrives on this one. -->
+		<!-- Plays the way in. -->
 		<div in:fade>…</div>
 	</div>
 {/key}`;
@@ -192,8 +216,8 @@ export const SCOPE = `<!-- src/routes/(app)/docs/+layout.svelte -->
 	{@render children()}
 </PageTransitions>`;
 
-export const SCOPE_RULE = `import { fade } from 'svelte/transition';
-import { defineRules, within } from 'glowing-ice';
+export const SCOPE_RULE = `import { defineRules, within } from 'glowing-ice';
+import { raw_fade } from 'glowing-ice/transitions';
 
 const DOCS = '/(app)/docs';
 
@@ -201,7 +225,7 @@ export default defineRules([
 	// Into or out of the docs: they play inside; out here, just a fade.
 	{
 		when: ({ from, to }) => within(from?.route.id, DOCS) || within(to?.route.id, DOCS),
-		transition: { function: fade, params: { duration: 250 } }
+		transition: { function: raw_fade, params: { duration: 250 } }
 	},
 	/* … */
 ]);`;

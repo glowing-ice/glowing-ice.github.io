@@ -1,5 +1,5 @@
-import { scale } from 'svelte/transition';
 import { defineRules } from '#lib';
+import { raw_fade } from '#lib/transitions.js';
 import { breakUp } from './break-up.js';
 
 /*
@@ -7,24 +7,26 @@ import { breakUp } from './break-up.js';
  * nest a PageTransitions of their own, which plays every navigation inside them, so these only
  * play the way from the landing page into the docs, and back. Their `cue` is how that sounds
  * (sounds.svelte.js): the mark in the bar is a link, but it leads back.
+ *
+ * Only the ice moves. The page under it holds still, so it can be read as soon as it is seen.
  */
 
-/** The page under the ice: it comes a little nearer as the ice goes. */
-const under = { function: scale, params: { start: 0.94, opacity: 1, duration: 1100 } };
+/** Long enough to see the ice break, and not to wait for it. */
+const duration = 650;
 
 export default defineRules([
 	{
 		name: 'Break-up',
 		cue: { direction: 'forward', emphasis: 'strong' },
 		fromRouteId: '/',
-		intro: under,
-		outro: { function: breakUp, params: { duration: 1100 } }
+		outro: { function: breakUp, params: { duration } }
 	},
 	{
 		name: 'Freeze-up',
 		cue: { direction: 'back', emphasis: 'strong' },
 		toRouteId: '/',
-		intro: { function: breakUp, params: { duration: 1100 } },
-		outro: under
+		intro: { function: breakUp, params: { duration } },
+		// The docs stay fully visible until the ice covers them.
+		outro: { function: raw_fade, params: { duration, opacity: 1 } }
 	}
 ]);

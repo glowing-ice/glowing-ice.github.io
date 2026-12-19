@@ -67,7 +67,7 @@ const tileOf = (page: Page) =>
 		return [left, top, right, bottom];
 	});
 
-/** What shows of the form at the small end of its `grow`, on screen, from its own keyframes. */
+/** What shows of the form at the small end of its `gi_grow`, on screen, from its own keyframes. */
 async function smallEnd(page: Page) {
 	const end = await page.waitForFunction((stage) => {
 		const form = [...document.querySelectorAll<HTMLElement>(stage)].find((el) =>
@@ -128,8 +128,8 @@ test.describe('On a document that scrolls', () => {
 		await letScroll(page, '.landing, .ice { min-height: 3000px !important }');
 		await scrollTo(page, 700);
 		/**
-		 * Waits for this many pages on the stage, scrolled to the top and on their way, and stops
-		 * them there. Reports where each starts on screen, the newest first.
+		 * Waits for this many pages on the stage, scrolled to the top, with the ones being left on
+		 * their way, and stops them there. Reports where each starts on screen, the newest first.
 		 */
 		const stop = async (count: number) => {
 			const tops = await page.waitForFunction(
@@ -139,7 +139,7 @@ test.describe('On a document that scrolls', () => {
 						[stage, stage.parentElement!]
 							.flatMap((box) => box.getAnimations())
 							.some(({ effect }) => Number(effect!.getTiming().duration) > 0);
-					if (stages.length !== count || scrollY || !stages.every(going)) return null;
+					if (stages.length !== count || scrollY || !stages.slice(1).every(going)) return null;
 					for (const animation of document.getAnimations()) animation.pause();
 					return stages.map(({ parentElement: page }) =>
 						Math.round(page!.parentElement!.getBoundingClientRect().top + page!.offsetTop)

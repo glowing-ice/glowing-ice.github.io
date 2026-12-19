@@ -11,6 +11,7 @@
 		INSTALL,
 		LAYOUT,
 		NESTED,
+		RAW,
 		RULES,
 		TWO_BOXES
 	} from '../samples.js';
@@ -46,19 +47,41 @@
 
 	const TRANSITIONS = [
 		{
-			name: 'thaw',
+			name: 'raw_fly',
+			type: '{ x?, y? }',
+			about:
+				"Moves a page. Going out, it ends at the values you give. Coming in, it starts from them. x and y are in px, or a string with a unit: '100%' is the page's own width or height."
+		},
+		{
+			name: 'raw_scale',
+			type: '{ start? }',
+			about: 'Resizes a page, to or from start (0). 1 is its full size.'
+		},
+		{
+			name: 'raw_fade',
+			type: '{ opacity? }',
+			about:
+				'Fades a page, to or from opacity (0). With opacity: 1, a page going out stays fully visible while another comes in on top.'
+		},
+		{
+			name: 'raw_blur',
+			type: '{ amount? }',
+			about: 'Blurs a page, to or from amount, in px (5).'
+		},
+		{
+			name: 'gi_thaw',
 			type: '{ y?, amount? }',
 			about:
 				'A page comes in from a blur and a small drift, and leaves the same way. y is the drift in rem (0.75), amount the blur in px (6).'
 		},
 		{
-			name: 'grow',
+			name: 'gi_grow',
 			type: '{ cut?, reveal? }',
 			about:
 				"A page grows out of the tile that leads to it, and shrinks back into it. cut is how much of the tile's top right corner is cut off, in rem (0). reveal scrolls the tile or picture on the arriving page into view first (false)."
 		},
 		{
-			name: 'sink',
+			name: 'gi_sink',
 			type: '{ depth?, dim? }',
 			about:
 				'The page under a growing one sinks back and dims; on its way back in it only brightens. depth is how much smaller it gets (0.05), dim how much darker (0.5).'
@@ -155,28 +178,63 @@
 			order.
 		</p>
 
-		<h2>Transitions it comes with</h2>
+		<h2 id="transitions">Transitions it comes with</h2>
 		<p>
-			Three come from <code>glowing-ice/transitions</code>, apart from the component, so an app that
+			Seven come from <code>glowing-ice/transitions</code>, apart from the component, so an app that
 			doesn't use them doesn't load them. Each also takes <code>delay</code>,
 			<code>duration</code> and <code>easing</code>.
 		</p>
 		<Fields fields={TRANSITIONS} />
 		<p>
-			<code>grow</code> and <code>sink</code> make a pair: one page opens out of a tile while the other
-			sinks under it, and the way back is the same, reversed.
+			<code>gi_grow</code> and <code>gi_sink</code> make a pair: one page opens out of a tile while the
+			other sinks under it, and the way back is the same, reversed.
 		</p>
 		<Code file="src/routes/transitionRules.js" code={GROW} />
 		<p>
-			<code>grow</code> finds its two ends by name: <code>data-gi-grow-tile</code> on the tile,
+			<code>gi_grow</code> finds its two ends by name: <code>data-gi-grow-tile</code> on the tile,
 			<code>data-gi-grow-stage</code> around the page's own picture.
 		</p>
 		<Code code={GROW_MARKS} />
 
+		<h2 id="raw">Don't use Svelte's fly, fade and scale for page transitions</h2>
+		<p>Use the <code>raw_</code> functions instead. Svelte's have four problems:</p>
+		<ul>
+			<li>
+				<strong>They change the opacity you ask for.</strong> Svelte multiplies it by the opacity
+				the element already has. If that is 0.35 and you ask for 0.8, you get 0.28. Svelte
+				<a href="https://github.com/sveltejs/svelte/issues/15701">does this on purpose</a>.
+			</li>
+			<li>
+				<strong>They can end in the wrong place.</strong> This happens when an element leaves while
+				it is still arriving. Glowing Ice <a href="#left-early">prevents it for pages</a>, but not
+				for other elements.
+			</li>
+			<li>
+				<strong>They fade when you didn't ask.</strong> <code>fly</code>, <code>scale</code> and
+				<code>blur</code> also fade the page, unless you add <code>opacity: 1</code>.
+			</li>
+			<li>
+				<strong>They can't be combined.</strong> <code>fly</code> and <code>scale</code> both set
+				<code>transform</code>, so one replaces the other.
+			</li>
+		</ul>
+		<p>
+			The <code>raw_</code> functions use your values exactly, and each does one thing.
+			<code>compose</code> makes one transition out of several:
+		</p>
+		<Code code={RAW} />
+		<p>
+			Params next to <code>compose</code>, such as <code>duration</code>, go to every part. All of
+			this works on any element, not only on pages. The
+			<a href={hrefOf('transitions')}>Transitions page</a> plays Svelte's functions and the raw ones side
+			by side.
+		</p>
+
 		<h2 id="your-own">Bring your own transition</h2>
 		<p>
-			A rule plays any Svelte transition: <code>fade</code>, <code>fly</code>, <code>scale</code>,
-			<code>blur</code>, <code>slide</code>, or one of your own. These pages thaw in with this one:
+			A rule can use any Svelte transition: the ones above, one from
+			<code>svelte/transition</code>, or your own. Here is a simple version of
+			<code>gi_thaw</code>, which these pages use:
 		</p>
 		<Code file="transitions.js" code={CUSTOM} />
 		<p>
@@ -187,13 +245,15 @@
 			them from <code>tick</code>.
 		</p>
 		<p>
-			Coming in, a transition gets the page's stage as its node; going out, the box around that
-			stage. <a href="#left-early">Why there are two</a> is below.
+			<code>node</code> is a different element each way. When a page comes in, it is the page's
+			<code>.glowing-ice-stage</code>. When a page goes out, it is the
+			<code>.glowing-ice-page</code> around that. The reason is
+			<a href="#left-early">explained below</a>.
 		</p>
 		<p>
 			Measure what is on screen, not only where it is. A tile scrolled off the field, or a plate the
 			page was read past, is still in the layout, but there is nothing to see there to grow from. <code>
-				grow
+				gi_grow
 			</code>
 			grows from a tile while any of it is in sight, and lands on what shows of it; the plate needs half,
 			as what is in sight of it is what shrinks. Otherwise it thaws. Asked to with
@@ -204,37 +264,26 @@
 			Then match what is drawn, not only the boxes. A plate that runs the length of a long page is
 			mostly out of sight, so it is what is in sight of it that shrinks onto the tile. And a picture
 			that covers its box is framed by that box: a tall plate shows its drawing larger than a wide
-			tile shows the same one. <code>grow</code> reframes the plate's picture as the tile's at the
-			small end, in <code>tick</code>, which Svelte calls from the same animation as
-			<code>css</code>, so the drawing lands where the tile's is and doesn't jump. It also holds the
-			tile still till the page has landed. A transition measures once, and a hover can move the tile
-			after that: going back, the field returns under a pointer that rested where the tile is, and
-			the tile's zoom would play under the shrinking page.
+			tile shows the same one. <code>gi_grow</code> reframes the plate's picture as the tile's at
+			the small end, in <code>tick</code>, which Svelte calls from the same animation as
+			<code>css</code>, so the drawing lands where the tile's is and doesn't jump. It also keeps the
+			tile from moving until the page has landed. A tile that moves or zooms on hover would no
+			longer be where the transition measured it.
 		</p>
 
-		<h2 id="left-early">A page left before it has arrived</h2>
+		<h2 id="left-early">When a page leaves before it has arrived</h2>
 		<p>
-			Svelte's <code>fade</code>, <code>fly</code>, <code>scale</code> and <code>blur</code> take an
-			element as they find it for how it looks at rest, and work from there: <code>fly</code> to an
-			<code>opacity</code> of 0.5 ends at half of what the element has. That is
-			<a href="https://github.com/sveltejs/svelte/issues/15701">by design</a>, and it suits an
-			element that is at rest. One your CSS draws at 0.8 fades from 0.8, and you needn't say so.
+			A visitor can follow a link while a page is still coming in. Most transitions don't expect
+			that. Svelte's <code>fly</code> ends in the wrong place, and a simple transition like the one above
+			jumps as it starts.
 		</p>
 		<p>
-			A page that is told to leave while it still arrives is not at rest. Half faded in, it would
-			end at 0.25 by that <code>fly</code>; half slid in, it would end half a screen off. A
-			transition that doesn't look at the element, as the one above doesn't, ends right but jumps as
-			it starts.
+			<code>PageTransitions</code> prevents both, with any transition. It puts each page in two
+			elements. The inner one, <code>.glowing-ice-stage</code>, plays the way in. The outer one,
+			<code>.glowing-ice-page</code>, plays the way out, and doesn't move while the page arrives. So
+			the page leaves from where it is on screen, and ends where your rule says.
 		</p>
-		<p>
-			So <code>PageTransitions</code> gives each page two boxes. It arrives on the inner one, its stage,
-			and leaves by the outer one, which is always at rest. What the two do adds up: the page goes on
-			from where you see it to where its rule says, whichever transitions play.
-		</p>
-		<p>
-			It takes nothing from Svelte but <code>in:</code> and <code>out:</code>, so it works without
-			Glowing Ice too, wherever one thing replaces another and comes and goes in different ways:
-		</p>
+		<p>You can do the same without Glowing Ice, wherever one element replaces another:</p>
 		<Code code={TWO_BOXES} />
 
 		<h2>Props</h2>

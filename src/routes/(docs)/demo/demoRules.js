@@ -1,7 +1,6 @@
 import { expoOut } from 'svelte/easing';
-import { fly } from 'svelte/transition';
 import { defineRules } from '#lib';
-import { grow, sink } from '#lib/transitions.js';
+import { compose, gi_grow, gi_sink, raw_fade, raw_fly } from '#lib/transitions.js';
 import { DOCS } from '../place.js';
 import { observed, slowed } from './live.svelte.js';
 import { stageIndex } from './stages.js';
@@ -31,8 +30,8 @@ const RULES = defineRules([
 		how: 'The form grows out of its tile; the field sinks back and dims.',
 		fromRouteId: DEMO,
 		toRouteId: STAGE,
-		intro: { function: grow, params: { duration: 620, cut: CUT } },
-		outro: { function: sink, params: { duration: 620 } }
+		intro: { function: gi_grow, params: { duration: 620, cut: CUT } },
+		outro: { function: gi_sink, params: { duration: 620 } }
 	},
 	{
 		name: 'Surface',
@@ -40,8 +39,8 @@ const RULES = defineRules([
 		how: 'The form shrinks back into its tile; the field brightens under it.',
 		fromRouteId: STAGE,
 		toRouteId: DEMO,
-		intro: { function: sink, params: { duration: 520 } },
-		outro: { function: grow, params: { duration: 520, cut: CUT } }
+		intro: { function: gi_sink, params: { duration: 520 } },
+		outro: { function: gi_grow, params: { duration: 520, cut: CUT } }
 	},
 	{
 		name: 'Onward',
@@ -50,8 +49,11 @@ const RULES = defineRules([
 		fromRouteId: STAGE,
 		toRouteId: STAGE,
 		when: ({ from, to }) => order(to) > order(from),
-		intro: { function: fly, params: { ...SLIDE, x: '100%', opacity: 1 } },
-		outro: { function: fly, params: { ...SLIDE, x: '-30%', opacity: 0.5 } }
+		intro: { function: raw_fly, params: { ...SLIDE, x: '100%' } },
+		outro: {
+			function: compose([raw_fly, { x: '-30%' }], [raw_fade, { opacity: 0.5 }]),
+			params: SLIDE
+		}
 	},
 	{
 		name: 'Backward',
@@ -60,8 +62,11 @@ const RULES = defineRules([
 		fromRouteId: STAGE,
 		toRouteId: STAGE,
 		when: ({ from, to }) => order(to) < order(from),
-		intro: { function: fly, params: { ...SLIDE, x: '-100%', opacity: 1 } },
-		outro: { function: fly, params: { ...SLIDE, x: '30%', opacity: 0.5 } }
+		intro: { function: raw_fly, params: { ...SLIDE, x: '-100%' } },
+		outro: {
+			function: compose([raw_fly, { x: '30%' }], [raw_fade, { opacity: 0.5 }]),
+			params: SLIDE
+		}
 	}
 ]);
 

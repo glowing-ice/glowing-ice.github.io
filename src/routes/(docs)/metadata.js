@@ -4,7 +4,7 @@
  */
 
 /** The pages that are in Markdown too, for coding agents (routes/[page].md). */
-export const MARKDOWN = ['guide', 'rules', 'scope', 'scroll'];
+export const MARKDOWN = ['guide', 'rules', 'scope', 'scroll', 'transitions'];
 
 /** @type {Record<string, { title: string, description: string }>} */
 export const METADATA = {
@@ -32,6 +32,11 @@ export const METADATA = {
 		title: 'Glowing Ice — Scroll: Pages That Keep Their Place',
 		description:
 			'Why pages jump when a router scrolls during a transition, shown side by side, how Glowing Ice holds each in its place, and when to give pages a stage of their own to scroll on.'
+	},
+	'/transitions': {
+		title: 'Glowing Ice — Transitions: Exact Values You Can Combine',
+		description:
+			'Replacements for Svelte’s fly, fade and scale. Compare them side by side: exact opacity, pages that leave early, moving and shrinking together, and fades that hide the background.'
 	},
 	'/demo': {
 		title: 'Glowing Ice — Demo: Five Forms of Sea Ice',

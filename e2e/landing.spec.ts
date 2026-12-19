@@ -3,7 +3,7 @@ import { DOCS, open, SITE } from './app';
 
 /*
  * The way from the landing page into the docs, and back: whole ice that breaks up over the page
- * it leads to, and freezes whole again. Its shards are moved from `tick`, so what plays is read
+ * it leads to, and freezes whole again. That page holds still under it, to be read at once. Its shards are moved from `tick`, so what plays is read
  * from them, not from keyframes.
  */
 
@@ -44,8 +44,13 @@ async function inPieces(page: Page) {
 		// The box a page leaves by has an order once it leaves; till then its stage's counts.
 		const order = (stage?: HTMLElement) =>
 			Number(stage?.parentElement!.style.zIndex || stage?.style.zIndex);
+		// What its two boxes are told to play, if anything.
+		const drawn = [under, under?.parentElement]
+			.flatMap((box) => box?.getAnimations() ?? [])
+			.flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes());
 		return {
 			shards: shards.length,
+			still: !drawn.some((frame) => frame.scale || frame.translate || frame.transform),
 			above: order(ice) > order(under),
 			under: under?.querySelector('h1')?.textContent,
 			hidden: ice.querySelector('.shard')!.closest('[aria-hidden="true"][inert]') !== null
@@ -61,6 +66,7 @@ test.describe('The landing page', () => {
 		await guide(page).click();
 		expect(await inPieces(page)).toEqual({
 			shards: 16,
+			still: true,
 			above: true,
 			under: 'Guide',
 			hidden: true
@@ -72,14 +78,24 @@ test.describe('The landing page', () => {
 	test('freezes whole again, by the mark and by the back button', async ({ page }) => {
 		await open(page, '/guide');
 		await mark(page).click();
-		expect(await inPieces(page)).toMatchObject({ shards: 16, above: true, under: 'Guide' });
+		expect(await inPieces(page)).toMatchObject({
+			shards: 16,
+			still: true,
+			above: true,
+			under: 'Guide'
+		});
 		await landed(page, 'Glowing Ice');
 		await expect(page.locator('.landing')).toHaveCSS('opacity', '1');
 
 		await guide(page).click();
 		await landed(page, 'Guide');
 		await page.goBack();
-		expect(await inPieces(page)).toMatchObject({ shards: 16, above: true, under: 'Guide' });
+		expect(await inPieces(page)).toMatchObject({
+			shards: 16,
+			still: true,
+			above: true,
+			under: 'Guide'
+		});
 		await landed(page, 'Glowing Ice');
 	});
 

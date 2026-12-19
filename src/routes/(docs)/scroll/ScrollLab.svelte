@@ -8,7 +8,7 @@
 	 */
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { thaw } from '#lib/transitions.js';
+	import { gi_thaw } from '#lib/transitions.js';
 
 	/** @type {'log' | 'entry'} */
 	let page = $state('log');
@@ -33,7 +33,7 @@
 	function pass(node) {
 		return reducedMotion.current
 			? { duration: 400, css: (/** @type {number} */ t) => `opacity: ${t}` }
-			: thaw(node, { duration: 900, y: 1, amount: 3 });
+			: gi_thaw(node, { duration: 900, y: 1, amount: 3 });
 	}
 
 	async function swap() {

@@ -2,7 +2,7 @@
 	/*
 	 * The field: five forms of sea ice, smallest first, each a tile. On wide screens the
 	 * tiles stand in a row and grow taller left to right, as the ice does. A tile's drawing
-	 * is marked `data-gi-grow-tile`, for its page to grow out of (`grow`).
+	 * is marked `data-gi-grow-tile`, for its page to grow out of (`gi_grow`).
 	 */
 	import IceArt from '../IceArt.svelte';
 	import { hrefOf } from '../place.js';
@@ -86,10 +86,6 @@
 		aspect-ratio: 2 / 1;
 	}
 
-	.tile-art :global(.ice-art) {
-		transition: scale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
 	.tile-text {
 		display: flex;
 		flex-wrap: wrap;
@@ -114,10 +110,6 @@
 		font-size: 0.75rem;
 		font-stretch: 87.5%;
 		white-space: nowrap;
-	}
-
-	.tile:hover .tile-art :global(.ice-art) {
-		scale: 1.05;
 	}
 
 	.tile:hover .tile-size {
@@ -189,12 +181,6 @@
 		.tile-text {
 			flex-direction: column;
 			align-items: start;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.tile-art :global(.ice-art) {
-			transition: none;
 		}
 	}
 </style>

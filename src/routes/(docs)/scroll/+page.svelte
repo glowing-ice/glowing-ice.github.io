@@ -66,7 +66,7 @@
 		<p>
 			Browsers without the Navigation API (Safari before 26.2, Firefox before 147) keep the places
 			with SvelteKit's <code>snapshot</code> instead. Until SvelteKit takes two changes, that leaves
-			two gaps there: a transition that measures the page coming back, as <code>grow</code> does,
+			two gaps there: a transition that measures the page coming back, as <code>gi_grow</code> does,
 			sees it at its top (<a href="https://github.com/sveltejs/kit/pull/18049">#18049</a>), and a
 			step back across a <code>#heading</code> doesn't return to its place (<a
 				href="https://github.com/sveltejs/kit/pull/18046"
