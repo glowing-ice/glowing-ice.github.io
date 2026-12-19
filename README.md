@@ -59,8 +59,11 @@ export default defineRules([
   app's own, and a transition's `params` against its function.
 - **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
   deepest instance whose layout holds both pages.
-- **`scroll`** gives each page a stage of its own to scroll on, so neither page jumps, and back and
-  forward return to where you were. It needs a height to fill: a layout as tall as the window.
+- **The page you leave keeps its place** while it goes, however far down it was, and the next one
+  starts at its top.
+- **`scroll`** gives each page a stage of its own to scroll on, so the layout around them stays still,
+  and back and forward return to where you were. It needs a height to fill: a layout as tall as the
+  window.
 - **`glowing-ice/transitions`** has three to start with: `thaw`, `grow` (a page grows out of the
   tile that leads to it) and `sink`. `grow` finds its two ends by `data-gi-grow-tile` on the tile and
   `data-gi-grow-stage` on the page's picture, with the same name in both.

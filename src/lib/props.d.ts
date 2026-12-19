@@ -15,8 +15,8 @@ export interface Props {
 	/** For an instance in a deeper layout: that layout's route id, such as '/(app)/docs'. */
 	scope?: LayoutId;
 	/**
-	 * Each page scrolls on its own stage, and back and forward return to where it was. It needs a
-	 * height to fill: the layout around it as tall as the window, for one.
+	 * Each page scrolls on its own stage, not with the document, and back and forward return to
+	 * where it was. It needs a height to fill: the layout around it as tall as the window, for one.
 	 */
 	scroll?: boolean;
 	/** Logs each navigation, its route ids and the rule it matched, as a warning. */

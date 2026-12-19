@@ -1,7 +1,7 @@
 <script>
 	/*
-	 * Scroll: why pages jump when the document scrolls, shown side by side, then how to let
-	 * each page scroll on its own stage, and what changes when it does. The page is its own
+	 * Scroll: why pages jump when a router scrolls between them, shown side by side, then how
+	 * to let each page scroll on its own stage, and what changes when it does. The page is its own
 	 * example: long, on a stage of its own, and its last link leaves from where it was read.
 	 */
 	import Code from '../Code.svelte';
@@ -14,15 +14,15 @@
 	<header class="gi-measure">
 		<h1 class="gi-title">Scroll</h1>
 		<p class="gi-lead">
-			While two pages pass, they share the screen. Let each scroll on its own stage, and neither
-			jumps: the page you leave goes from where you were, and the page you reach starts at its top.
+			While two pages pass, they share the screen, and each has its own place on it: the page you
+			leave goes from where you were, and the page you reach starts at its top.
 		</p>
 	</header>
 
 	<div class="wide">
 		<p class="lab-intro gi-measure">
-			The same two pages and the same transition, twice. Scroll both windows down, then open the
-			entry.
+			The same two pages and the same transition, without Glowing Ice and with it. Scroll both
+			windows down, then open the entry.
 		</p>
 		<ScrollLab />
 	</div>
@@ -36,12 +36,17 @@
 			the new page arrives as far down as the old one was read.
 		</p>
 		<p>
-			Neither is right, because the two pages want different places: the old one where it was, the
-			new one at its top. <code>scroll</code> gives each page a stage of its own that scrolls, so each
-			keeps its own.
+			Neither is right, because the two pages want different places. So
+			<code>PageTransitions</code> lets SvelteKit scroll, and moves the old page by as much the other
+			way: it stays where it was on screen till it has gone. There is nothing to turn on.
 		</p>
 
-		<h2>Turning it on</h2>
+		<h2>A stage of its own</h2>
+		<p>
+			When the document scrolls, all of it does: a bar above the pages goes out of sight with them,
+			and is back at once when the next page starts at its top. With <code>scroll</code>, each page
+			scrolls on a stage of its own, and the layout around them stays still, as in an app.
+		</p>
 		<p>
 			Add <code>scroll</code>, and give <code>PageTransitions</code> a height to fill: the layout around
 			it is exactly as tall as the window, and the instance takes what is left. The document no longer
@@ -93,8 +98,8 @@
 				move them, so they stay on screen.
 			</li>
 			<li>
-				Without <code>scroll</code>, Glowing Ice leaves scrolling to the document and to SvelteKit,
-				as if it weren't there.
+				Without <code>scroll</code>, Glowing Ice leaves scrolling to the document and to SvelteKit.
+				It only holds the page that is leaving.
 			</li>
 		</ul>
 

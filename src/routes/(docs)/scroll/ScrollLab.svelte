@@ -1,10 +1,10 @@
 <script>
 	/*
 	 * Two little windows, each passing between the same two pages with the same transition.
-	 * On the left both pages share one scroll, as they do when the document scrolls: when the
-	 * router scrolls to the top for the new page, the old one jumps there too as it fades. On
-	 * the right each page scrolls on its own stage, as with `scroll`: the old page leaves from
-	 * where it was.
+	 * On the left both pages share one scroll, as a router leaves them when the document scrolls:
+	 * it scrolls to the top for the new page, and the old one jumps there too as it fades. On the
+	 * right the old page leaves from where it was, as with PageTransitions. There each page
+	 * scrolls on its own stage, as with `scroll`; on a document it looks the same.
 	 */
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
@@ -89,7 +89,7 @@
 	<div class="lab-windows">
 		<figure class="lab-window">
 			<figcaption>
-				<span class="lab-name">The document scrolls</span>
+				<span class="lab-name">Without Glowing Ice</span>
 				<span class="lab-note">One scroll for both pages</span>
 			</figcaption>
 			<!-- A window that scrolls must be reachable from the keyboard to be scrolled. -->
@@ -105,8 +105,8 @@
 
 		<figure class="lab-window">
 			<figcaption>
-				<span class="lab-name"><code>scroll</code></span>
-				<span class="lab-note">Each page scrolls on its own</span>
+				<span class="lab-name">With Glowing Ice</span>
+				<span class="lab-note">Each page keeps its own place</span>
 			</figcaption>
 			<div class="lab-view lab-view--own">
 				{#key page}
@@ -156,12 +156,6 @@
 		font-size: 1rem;
 		font-stretch: 112.5%;
 		font-weight: 650;
-	}
-
-	.lab-name code {
-		font-family: var(--gi-mono);
-		font-size: 0.9375rem;
-		font-stretch: 87.5%;
 	}
 
 	.lab-note {

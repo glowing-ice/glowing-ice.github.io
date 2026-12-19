@@ -31,7 +31,7 @@
 			name: 'scroll',
 			type: 'boolean',
 			about:
-				'Each page scrolls on its own stage, and back and forward return to where it was. It needs a height to fill.',
+				'Each page scrolls on its own stage, not with the document, and back and forward return to where it was. It needs a height to fill.',
 			href: hrefOf('scroll')
 		},
 		{
@@ -127,12 +127,12 @@
 
 		<h2>Pages that scroll</h2>
 		<p>
-			While two pages pass, they share the screen; when the document scrolls, they share its scroll
-			too, and the page you leave jumps. With <code>scroll</code>, each page scrolls on a stage of
-			its own: the old one leaves from where you were, the new one starts at its top, and back and
-			forward return each to where it was. The stage needs a height to fill, so the layout around it
-			is as tall as the window.
-			<a href={hrefOf('scroll')}>Scroll</a> shows the difference side by side.
+			While two pages pass, they share the screen, but not their places: the old one leaves from
+			where you were, and the new one starts at its top. When the document scrolls, that needs
+			nothing from you. With <code>scroll</code>, each page scrolls on a stage of its own instead,
+			so the layout around it stays still, and back and forward return each to where it was. The
+			stage needs a height to fill, so the layout around it is as tall as the window.
+			<a href={hrefOf('scroll')}>Scroll</a> shows why it matters, side by side.
 		</p>
 
 		<h2>Back and forward</h2>

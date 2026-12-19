@@ -10,9 +10,11 @@
 	 * The instances above it then leave navigations inside that layout to it, so one
 	 * navigation is animated once, by the deepest instance whose layout stays on screen.
 	 *
-	 * Scrolling: with `scroll`, each page scrolls on its own stage, so neither jumps while they
-	 * pass, and back and forward return a page to where it was scrolled (positions.js): kept by
-	 * history entry, through a reload, and put back before the transition measures anything.
+	 * Scrolling: when the document scrolls, SvelteKit scrolls it for the new page while the old
+	 * one is still on screen. The old one is moved by as much the other way, so it leaves from
+	 * where it was. With `scroll`, each page scrolls on its own stage instead, and back and
+	 * forward return it to where it was scrolled (positions.js): kept by history entry, through
+	 * a reload, and put back before the transition measures anything.
 	 *
 	 * Under `prefers-reduced-motion: reduce` pages swap at once; the rules' hooks still run. So
 	 * do they after a swipe back or forward that the browser has animated itself (it slides the
@@ -21,7 +23,7 @@
 	import { getContext, setContext } from 'svelte';
 	import { on } from 'svelte/events';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { onNavigate, snapshot } from '$app/navigation';
+	import { afterNavigate, onNavigate, snapshot } from '$app/navigation';
 	import { page } from '$app/state';
 	import { entries, here, recall, remember } from './positions.js';
 	import { matchRule, passageOf, within } from './rules.js';
@@ -69,6 +71,17 @@
 	/** What the coming page change will be, decided before it lands. */
 	/** @type {{ path: string, swap: boolean, rule?: Rule, swiped: boolean, restore?: number } | null} */
 	let pending = null;
+
+	/** The box both pages stand in. */
+	/** @type {HTMLElement} */
+	let box;
+
+	/**
+	 * Where that box was on screen as a page change began, and where SvelteKit will scroll the
+	 * window, if that is known. Kept until it has.
+	 * @type {{ left: number, top: number, scroll: { x: number, y: number } | null } | null}
+	 */
+	let before = null;
 
 	// Whether the last back or forward was a swipe the browser animated itself. Heard before
 	// SvelteKit's own popstate listener, which starts the navigation; every popstate rewrites
@@ -141,6 +154,11 @@
 		const { from, to } = navigation;
 		if (!to || to.url.pathname === from?.url.pathname) return;
 
+		const { left, top } = box.getBoundingClientRect();
+		// To where the page was, or to the top. Where a #hash is, its own transition decides:
+		// SvelteKit scrolls to it as it is drawn by then.
+		before = { left, top, scroll: to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 }) };
+
 		const key = here();
 		const back = scroll && navigation.type === 'popstate' && key;
 		const restore = back ? recall(scope ?? '/', key) : undefined;
@@ -167,6 +185,62 @@
 			);
 		}
 	});
+
+	// SvelteKit has scrolled by now, and nothing is painted yet.
+	afterNavigate(() => {
+		if (before) hold(...moved(before));
+		before = null;
+	});
+
+	/**
+	 * How far the box has moved on screen, the other way round.
+	 * @param {{ left: number, top: number }} from
+	 * @returns {[x: number, y: number]}
+	 */
+	function moved(from) {
+		const { left, top } = box.getBoundingClientRect();
+		return [from.left - left, from.top - top];
+	}
+
+	/**
+	 * Moves the pages that are leaving, each on from where it is: one may still be going when
+	 * the next navigation scrolls again.
+	 * @param {number} x
+	 * @param {number} y
+	 */
+	function hold(x, y) {
+		if (!x && !y) return;
+		for (const { style } of /** @type {Iterable<HTMLElement>} */ (box.children)) {
+			if (style === entry.node?.style) continue;
+			const left = (parseFloat(style.left) || 0) + x;
+			const top = (parseFloat(style.top) || 0) + y;
+			// All four sides, so it keeps its size.
+			style.inset = `${top}px ${-left}px ${-top}px ${left}px`;
+		}
+	}
+
+	/**
+	 * Lets a transition measure with both pages where they are about to be. One that returns a
+	 * function, as `grow` and Svelte's `crossfade` do, measures before SvelteKit scrolls. So the
+	 * window is scrolled for it, and then put back: the scroll itself stays SvelteKit's, which a
+	 * link can tell to leave it alone.
+	 * @template T
+	 * @param {() => T} measure
+	 * @returns {T}
+	 */
+	function inPlace(measure) {
+		if (!before?.scroll) return measure();
+		const { scrollX, scrollY } = window;
+		window.scrollTo({ left: before.scroll.x, top: before.scroll.y, behavior: 'instant' });
+		const [x, y] = moved(before);
+		hold(x, y);
+		try {
+			return measure();
+		} finally {
+			hold(-x, -y);
+			window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+		}
+	}
 
 	// The page change itself: a new entry swaps the stage, unless a deeper instance has it.
 	const current = $derived.by(() => {
@@ -219,7 +293,9 @@
 	 */
 	function play(node, spec, swipe, options) {
 		if (!spec?.function || swipe || reducedMotion.current) return { duration: 0 };
-		return spec.function(node, spec.params ?? {}, options);
+		const played = spec.function(node, spec.params ?? {}, options);
+		if (typeof played !== 'function') return played;
+		return (/** @type {{ direction: 'in' | 'out' }} */ way) => inPlace(() => played(way));
 	}
 
 	// The arriving page stands above the leaving one, unless a rule's hooks restack them.
@@ -241,7 +317,7 @@
 	}
 </script>
 
-<div class="glowing-ice">
+<div class="glowing-ice" bind:this={box}>
 	<!-- One item at a time, keyed by entry: each page keeps its own entry while it leaves. -->
 	{#each [current] as stage (stage.id)}
 		<div

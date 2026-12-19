@@ -7,6 +7,9 @@ nested scopes, pages that scroll on stages of their own, and places kept for bac
 rule matcher (`matchRule`, `checkRule`, `passageOf`, `within`) comes from `glowing-ice`, and the
 transitions `thaw`, `grow` and `sink` from `glowing-ice/transitions`.
 
+When the document scrolls, the page being left keeps its place on screen while it goes, where it used
+to jump to its top, and `grow` finds its tile however far down it is.
+
 In the prereleases the component was called `GlowingIce`. It still answers to that name.
 
 Rules are typed against the app they are in: `defineRules` checks a list's route ids, its

@@ -31,7 +31,7 @@ export const METADATA = {
 	'/scroll': {
 		title: 'Glowing Ice — Scroll: Pages That Keep Their Place',
 		description:
-			'Why pages jump when the document scrolls during a transition, shown side by side, and how a stage of their own lets each page keep its place, back and forward included.'
+			'Why pages jump when a router scrolls during a transition, shown side by side, how Glowing Ice holds each in its place, and when to give pages a stage of their own to scroll on.'
 	},
 	'/demo': {
 		title: 'Glowing Ice — Demo: Five Forms of Sea Ice',

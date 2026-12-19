@@ -26,6 +26,9 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - `PageTransitions.svelte` picks a rule in `onNavigate`, then swaps the stage. SvelteKit has already moved
   to the new history entry by then, so the place of the page being left is noted earlier, on the
   Navigation API's `navigate` event.
+- When the document scrolls, SvelteKit scrolls it after the pages have swapped. `hold` then moves the
+  leaving page by as much the other way, and `inPlace` lets a transition measure as if it had
+  already. `e2e/document.spec.ts` runs the site that way.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
 - `define.js` is `defineRules`, which does nothing but carry types. `bun run check` tests them, on
   the `@ts-expect-error` lines in `define.spec.js`, so a change there needs both `check` and a look
