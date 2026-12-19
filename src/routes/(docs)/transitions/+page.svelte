@@ -13,10 +13,10 @@
 	<header class="gi-measure">
 		<h1 class="gi-title">Transitions</h1>
 		<p class="gi-lead">
-			Svelte's <code>fly</code>, <code>scale</code> and <code>fade</code> change the values you give
-			them, and they can't be combined. <code>raw_fly</code>, <code>raw_scale</code> and
-			<code>raw_fade</code> use your values exactly, and <code>compose</code> puts them together.
-			Play the four examples to compare them, or see
+			Svelte's <code>fade</code>, <code>fly</code> and <code>scale</code> don't always do what you
+			ask, and you can't combine them. <code>raw_fade</code>, <code>raw_fly</code> and
+			<code>raw_scale</code>
+			do exactly what you ask, and <code>compose</code> combines them. Try the four examples, or see
 			<a href="{hrefOf('guide')}#transitions">all the transitions</a> that come with Glowing Ice.
 		</p>
 	</header>
@@ -24,109 +24,94 @@
 	<div class="wide"><CompareLab /></div>
 
 	<div class="gi-measure gi-prose">
-		<h2>Two jobs, two kinds of transition</h2>
+		<h2>When to use which</h2>
 		<p>
-			Svelte's transitions are made for using on your own elements. You write
-			<code>transition:fade</code>, and it adapts to your CSS. If the element's normal opacity is
-			0.35, you don't have to say so. For that job, this is the right choice.
+			Say your card has opacity 0.35 in your CSS. You add <code>transition:fade</code>, and it fades
+			in to 0.35. You didn't have to tell Svelte. That's nice.
 		</p>
 		<p>
-			A library has a different job. It plays transitions on elements it has never seen, with values
-			that someone else wrote. The same values have to give the same result every time. If the
-			transition adapts to the element, they don't.
+			Now say you write a carousel that other people install, and it fades the old slide to 0.8.
+			That works until someone's slide has opacity 0.35. It ends at 0.28, and you get a bug report.
 		</p>
 		<p>
-			One function can't do both jobs well. Svelte already has two versions of its state for a
-			similar reason: <code>$state</code> is the convenient one, and <code>$state.raw</code> leaves your
-			data as it is. Transitions could have the same. That is why ours are called raw.
+			So for your own card, use Svelte's. For something other people will use, use the raw ones.
+			Svelte has the same choice for state: <code>$state</code> and <code>$state.raw</code>.
 		</p>
 
-		<h2>Svelte changes the opacity you ask for</h2>
+		<h2>Why 0.8 ends at 0.28</h2>
 		<p>
-			Svelte multiplies your <code>opacity</code> by the opacity the element already has. If an element
-			has opacity 0.35 and you ask for 0.8, it ends at 0.28. It gets fainter, although you asked for the
-			opposite.
+			Svelte multiplies your opacity by the one the card already has: 0.8 × 0.35 is 0.28. You wanted
+			the card to get stronger, and it gets fainter.
+			<a href="https://github.com/sveltejs/svelte/issues/15701">That's on purpose</a>. It's also why
+			<code>transition:fade</code> knows to stop at 0.35.
 		</p>
-		<p>
-			Svelte <a href="https://github.com/sveltejs/svelte/issues/15701">does this on purpose</a>. It
-			helps when an element that is 0.35 in your CSS should simply fade in, because it stops at 0.35
-			by itself. It doesn't help when you need an exact value.
-		</p>
-		<p><code>raw_fade</code> uses the number you give it.</p>
+		<p>With <code>raw_fade</code>, 0.8 is 0.8.</p>
 
-		<h2>Svelte can end in the wrong place</h2>
+		<h2>Why the card ends in the wrong place</h2>
 		<p>
-			This happens when an element has separate <code>in:</code> and <code>out:</code> transitions, and
-			has to leave while it is still arriving. Svelte measures where the element is at that moment, and
-			treats that as its normal place. In the example, the card is halfway in when it leaves, so it ends
-			about half its width too far to the right.
+			Click a link while a page is still sliding in, and the page has to turn around halfway. Svelte
+			looks at where the page is right now and thinks that's where it belongs. So it ends in the
+			wrong place. In the example, the card ends about half a card too far to the right.
 		</p>
 		<p>
-			The raw functions also start from where the element is, so it doesn't jump. But it always ends
-			where you told it to.
+			<code>raw_fly</code> also starts from where the card is, so nothing jumps. But it ends where you
+			told it to.
 		</p>
 		<p>
-			A single <code>transition:</code> doesn't have this problem, because Svelte plays the same animation
-			backwards.
+			You only get this problem with a separate <code>in:</code> and <code>out:</code>. With a
+			single
+			<code>transition:</code>, Svelte plays the same animation backwards, and that works.
 		</p>
 
-		<h2>Svelte's functions can't be combined</h2>
+		<h2>Why you can't combine fly and scale</h2>
 		<p>
-			<code>fly</code> and <code>scale</code> both set the CSS <code>transform</code> property. If
-			you use both on one element, the second replaces the first. In the example, the card shrinks
-			but doesn't move. Both also fade the element, unless you add <code>opacity: 1</code>.
+			Both write to the same CSS property, <code>transform</code>. Use both, and the second one
+			wins: the card shrinks but never moves. They also fade the card, unless you add
+			<code>opacity: 1</code>.
 		</p>
 		<p>
-			Each raw function does one thing and sets one property. <code>raw_fly</code> sets
-			<code>translate</code>, <code>raw_scale</code> sets <code>scale</code>,
-			<code>raw_fade</code> sets <code>opacity</code>, and <code>raw_blur</code> sets
-			<code>filter</code>. So <code>compose</code> can make one transition out of several:
+			Each raw function has a property to itself: <code>translate</code>, <code>scale</code>,
+			<code>opacity</code> or <code>filter</code>. So <code>compose</code> can put them together:
 		</p>
 		<Code code={COMPOSE} />
 		<p>
-			The duration here goes to both parts. A part can also have its own <code>delay</code>,
-			<code>duration</code> and <code>easing</code>. Your own transitions can be parts too, as long
-			as no two parts set the same property.
+			Here both take 400 ms. You can also give each one its own <code>delay</code>,
+			<code>duration</code> and <code>easing</code>, and add transitions you wrote yourself. Just
+			don't combine two that write to the same property.
 		</p>
 
-		<h2>Two fades let the background show through</h2>
+		<h2>Why the background shows through</h2>
 		<p>
-			When one page fades out while another fades in, both are half transparent in the middle, and
-			about a quarter of the background shows through. Svelte has had
+			One page fades out while the next fades in. Halfway through, you can see through both of them,
+			and about a quarter of the background shows. Svelte has had
 			<a href="https://github.com/sveltejs/svelte/issues/6668">an open issue</a> about this since 2021.
 		</p>
 		<p>
-			Use <code>raw_fade</code> with <code>opacity: 1</code> on the old page. It then stays fully visible
-			while the new one fades in on top. This works when the new page covers the old one. As a Glowing
-			Ice rule:
+			To avoid it, don't fade the old page. Keep it visible and fade the new one in on top. The new
+			page has to cover the old one for this to work. As a Glowing Ice rule:
 		</p>
 		<Code code={RAW_OVER} />
 
-		<h2>Fix the wrong place with Svelte's functions</h2>
+		<h2>If you want to keep Svelte's functions</h2>
 		<p>
-			You can keep Svelte's functions and still end in the right place. Use two elements, one inside
-			the other, with
-			<code>out:</code> on the outer one and <code>in:</code> on the inner one. The outer element doesn't
-			move while the inner one arrives, so Svelte measures it correctly:
+			You can still make the card end in the right place. Use two elements, one inside the other.
+			Put
+			<code>out:</code> on the outer one and <code>in:</code> on the inner one. The outer one doesn't
+			move while the inner one slides in, so Svelte measures the right place:
 		</p>
 		<Code code={TWO_BOXES} />
 		<p>
-			<code>PageTransitions</code> does this for
-			<a href="{hrefOf('guide')}#left-early">every page</a>, so your rules can use any transition.
+			Glowing Ice does this for <a href="{hrefOf('guide')}#left-early">every page</a>, so you can
+			use any transition in your rules.
 		</p>
 
-		<h2>If Svelte adds this</h2>
+		<h2>We'd love to see this in Svelte</h2>
 		<p>
-			The raw functions are built on Svelte's <code>in:</code> and <code>out:</code>, and those work
-			well. They keep an element on screen until its transition has finished. We would like Svelte
-			to have functions like these too. If it gets them, you won't need ours.
-		</p>
-		<p>
-			Until then, ours work on any element, not only on pages. They are under the MIT licence:
-			<a
+			Then you won't need ours. Until then, they work on any element, not just on pages, and they're
+			MIT licensed. <a
 				href="https://github.com/glowing-ice/glowing-ice.github.io/blob/main/src/lib/transitions.js"
 			>
-				read the code
+				Read the code
 			</a>.
 		</p>
 	</div>
