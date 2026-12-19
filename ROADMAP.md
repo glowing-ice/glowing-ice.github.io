@@ -7,7 +7,7 @@ What comes next, in order. What would be awkward to change once people depend on
 
 1.0 itself waits for a SvelteKit release with
 [#18046](https://github.com/sveltejs/kit/pull/18046) and
-[#18049](https://github.com/sveltejs/kit/pull/18049).
+[#18068](https://github.com/sveltejs/kit/pull/18068).
 
 1. **The wrappers around a page.** `PageTransitions` puts its pages in a `.glowing-ice`. In it,
    each page has two elements: `.glowing-ice-page`, which plays the way out, and inside it

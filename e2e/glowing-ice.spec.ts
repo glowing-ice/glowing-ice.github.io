@@ -158,7 +158,7 @@ function keepsPlaces(snapshot = false) {
 	test('back into the field: the field is in place when it comes on the stage', async ({
 		page
 	}) => {
-		test.fail(snapshot, 'needs sveltejs/kit#18049');
+		test.fail(snapshot, 'needs sveltejs/kit#18068');
 		await open(page, FIELD);
 		await settled(page, DEMO);
 		await page.evaluate(() =>

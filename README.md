@@ -80,7 +80,7 @@ export default defineRules([
 
 In browsers without the Navigation API (Safari before 26.2, Firefox before 147), `scroll` keeps
 places with SvelteKit's `snapshot`. Until SvelteKit takes
-[#18049](https://github.com/sveltejs/kit/pull/18049) and
+[#18068](https://github.com/sveltejs/kit/pull/18068) and
 [#18046](https://github.com/sveltejs/kit/pull/18046), `gi_grow` can't find a tile that was scrolled to
 when going back there, and a step back across a `#heading` link doesn't return to its place.
 

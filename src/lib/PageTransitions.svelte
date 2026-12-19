@@ -133,17 +133,15 @@
 	});
 
 	// Without the Navigation API, SvelteKit's snapshot keeps a page's place by history entry,
-	// and through a reload. `early` puts it back as the page updates, before the transition
-	// measures; it, and snapshots across #hash links, are proposed to SvelteKit
-	// (sveltejs/kit#18049 and #18046). Until it has them, SvelteKit ignores `early`: it puts the
-	// place back once the transition has measured, and forgets it across a #hash link.
+	// and through a reload. It has two gaps: it puts the place back only once the transition has
+	// measured, and it forgets the place across a #hash link. Fixes for both are proposed to
+	// SvelteKit (sveltejs/kit#18068 and #18046). With them, one snapshot can do this in every
+	// browser, without positions.js.
 	if (!entries) {
 		snapshot({
 			// Fixed when registered, as a snapshot's id has to be: an instance keeps its scope.
 			// svelte-ignore state_referenced_locally
 			id: `glowing-ice ${scope ?? '/'}`,
-			// @ts-expect-error until sveltejs/kit#18049
-			early: true,
 			capture: () => (scroll && entry.node ? entry.node.scrollTop : null),
 			// The arriving stage may not be attached yet: `stand` then scrolls it.
 			restore: (/** @type {number | null} */ y) => {

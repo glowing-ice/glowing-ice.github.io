@@ -65,9 +65,11 @@ they are documentation for users too.
 - See a new test fail before trusting it: break the line it is for.
 - Two tests are expected to fail (`test.fail`) without the Navigation API, until SvelteKit takes
   [#18046](https://github.com/sveltejs/kit/pull/18046) and
-  [#18049](https://github.com/sveltejs/kit/pull/18049). When they start to pass, the run fails. Then
-  remove the markers, the `@ts-expect-error` in `PageTransitions.svelte`, and the limits described in the
-  README and on the Scroll page, and raise the SvelteKit peer version to the release that has both.
+  [#18068](https://github.com/sveltejs/kit/pull/18068). With #18046 its test starts to pass, and the run
+  fails until you remove the marker. #18068 needs a change here: read the place from
+  `snapshot(...).current`, which can then replace `positions.js` and the Navigation API listeners in
+  every browser. Once both are in, remove the limits described in the README and on the Scroll page,
+  and raise the SvelteKit peer version to the release that has both.
 
 ## The site
 
