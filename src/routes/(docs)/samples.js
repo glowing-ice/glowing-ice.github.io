@@ -11,15 +11,15 @@ export const BREAK_UP = `{
 }`;
 
 export const LAYOUT = `<script>
-	import { GlowingIce } from 'glowing-ice';
+	import { PageTransitions } from 'glowing-ice';
 	import rules from './transitionRules.js';
 
 	let { children } = $props();
 </script>
 
-<GlowingIce {rules}>
+<PageTransitions {rules}>
 	{@render children()}
-</GlowingIce>`;
+</PageTransitions>`;
 
 export const RULES = `import { defineRules } from 'glowing-ice';
 import { fade, fly } from 'svelte/transition';
@@ -35,9 +35,9 @@ export default defineRules([
 ]);`;
 
 export const NESTED = `<!-- src/routes/docs/+layout.svelte -->
-<GlowingIce rules={docsRules} scope="/docs" scroll>
+<PageTransitions rules={docsRules} scope="/docs" scroll>
 	{@render children()}
-</GlowingIce>`;
+</PageTransitions>`;
 
 export const BACK = `import { defineRules } from 'glowing-ice';
 import { fly } from 'svelte/transition';
@@ -172,7 +172,7 @@ console.log(rule?.name);`;
 
 export const SCOPE = `<!-- src/routes/(app)/docs/+layout.svelte -->
 <script>
-	import { GlowingIce } from 'glowing-ice';
+	import { PageTransitions } from 'glowing-ice';
 	import docsRules from './docsRules.js';
 
 	let { children } = $props();
@@ -180,9 +180,9 @@ export const SCOPE = `<!-- src/routes/(app)/docs/+layout.svelte -->
 
 <nav><!-- stays put: it is outside the stage --></nav>
 
-<GlowingIce rules={docsRules} scope="/(app)/docs">
+<PageTransitions rules={docsRules} scope="/(app)/docs">
 	{@render children()}
-</GlowingIce>`;
+</PageTransitions>`;
 
 export const SCOPE_RULE = `import { fade } from 'svelte/transition';
 import { defineRules, within } from 'glowing-ice';
@@ -204,9 +204,9 @@ export const SCROLL = `<!-- src/routes/+layout.svelte -->
 <div class="app">
 	<nav>…</nav>
 	<main>
-		<GlowingIce {rules} scroll>
+		<PageTransitions {rules} scroll>
 			{@render children()}
-		</GlowingIce>
+		</PageTransitions>
 	</main>
 </div>
 

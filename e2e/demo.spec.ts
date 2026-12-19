@@ -70,7 +70,7 @@ test.describe("The demo's rules", () => {
 		expect(dive.leaving.last.filter).toBe('brightness(0.5)');
 		expect(dive.leaving.z).toBe('0');
 		await expect(played(page)).toHaveText('Dive in');
-		// The docs' own Glowing Ice, around the demo's, leaves the move to it.
+		// The docs' own PageTransitions, around the demo's, leaves the move to it.
 		expect(dive.docs).toBe(1);
 		await land(page);
 

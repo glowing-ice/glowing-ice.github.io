@@ -6,7 +6,7 @@
 	 * layout, the old page and the new one share the stage for the length of a transition,
 	 * and the first rule matching the navigation (rules.js) says which transition plays.
 	 *
-	 * Nesting: a Glowing Ice inside a deeper layout passes its layout's route id as `scope`.
+	 * Nesting: a PageTransitions inside a deeper layout passes its layout's route id as `scope`.
 	 * The instances above it then leave navigations inside that layout to it, so one
 	 * navigation is animated once, by the deepest instance whose layout stays on screen.
 	 *
@@ -46,7 +46,7 @@
 	const SCOPES = Symbol.for('glowing-ice.scopes');
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');
 
-	// Tell the Glowing Ice above which layout this one animates inside, and collect the same
+	// Tell the PageTransitions above which layout this one animates inside, and collect the same
 	// from the ones below.
 	/** @type {string[] | undefined} */
 	const above = getContext(SCOPES);
@@ -145,7 +145,7 @@
 		const back = scroll && navigation.type === 'popstate' && key;
 		const restore = back ? recall(scope ?? '/', key) : undefined;
 
-		// A deeper Glowing Ice whose layout holds both ends animates this one itself.
+		// A deeper PageTransitions whose layout holds both ends animates this one itself.
 		const deeper = below.some(
 			(claim) => within(from?.route.id, claim) && within(to.route.id, claim)
 		);

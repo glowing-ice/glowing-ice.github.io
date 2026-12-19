@@ -3,7 +3,7 @@ import { thaw } from '#lib/transitions.js';
 
 /*
  * The Glowing Ice docs animate their own pages with these rules (the instance in this
- * folder's +layout.svelte). The demo nests a Glowing Ice of its own (demo/demoRules.js),
+ * folder's +layout.svelte). The demo nests a PageTransitions of its own (demo/demoRules.js),
  * which plays every navigation inside the demo; these only bring it in and out.
  */
 

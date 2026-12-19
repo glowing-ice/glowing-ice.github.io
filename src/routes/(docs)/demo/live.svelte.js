@@ -1,5 +1,5 @@
 /*
- * What the demo's Glowing Ice is playing, for the strip above it to show. The demo's rules
+ * What the demo's PageTransitions is playing, for the strip above it to show. The demo's rules
  * report it themselves, through their hooks.
  */
 

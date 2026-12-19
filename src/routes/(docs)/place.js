@@ -4,7 +4,7 @@ import { resolve } from '$app/paths';
  * Where the docs stand in the app.
  */
 
-/** The route id of the docs' layout, which is also the scope of its Glowing Ice. */
+/** The route id of the docs' layout, which is also the scope of its PageTransitions. */
 export const DOCS = '/(docs)';
 
 /**

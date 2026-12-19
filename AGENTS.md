@@ -23,7 +23,7 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 
 ## The library
 
-- `GlowingIce.svelte` picks a rule in `onNavigate`, then swaps the stage. SvelteKit has already moved
+- `PageTransitions.svelte` picks a rule in `onNavigate`, then swaps the stage. SvelteKit has already moved
   to the new history entry by then, so the place of the page being left is noted earlier, on the
   Navigation API's `navigate` event.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
@@ -54,13 +54,13 @@ they are documentation for users too.
 - Two tests are expected to fail (`test.fail`) without the Navigation API, until SvelteKit takes
   [#18046](https://github.com/sveltejs/kit/pull/18046) and
   [#18049](https://github.com/sveltejs/kit/pull/18049). When they start to pass, the run fails. Then
-  remove the markers, the `@ts-expect-error` in `GlowingIce.svelte`, and the limits described in the
+  remove the markers, the `@ts-expect-error` in `PageTransitions.svelte`, and the limits described in the
   README and on the Scroll page, and raise the SvelteKit peer version to the release that has both.
 
 ## The site
 
 - Every page is rendered at build time (`adapter-static`), so nothing may need a server.
-- The landing page, `src/routes/+page.svelte`, stands outside the docs. A Glowing Ice in the root
+- The landing page, `src/routes/+page.svelte`, stands outside the docs. A `PageTransitions` in the root
   layout plays the way from it into them and back (`siteRules.js`, `break-up.js`), and the docs' own
   plays the rest.
 - It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports

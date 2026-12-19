@@ -23,7 +23,7 @@ export const METADATA = {
 	'/scope': {
 		title: 'Glowing Ice — Scope: Nested Layouts, One Animation',
 		description:
-			'How nested Glowing Ice instances share the work: the deepest one whose layout holds both pages plays the navigation, mapped live on an app that nests four.'
+			'How nested PageTransitions share the work: the deepest one whose layout holds both pages plays the navigation, mapped live on an app that nests four.'
 	},
 	'/scroll': {
 		title: 'Glowing Ice — Scroll: Pages That Keep Their Place',

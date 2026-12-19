@@ -4,12 +4,12 @@
 	 * their own (look.css). They bring what they need (type, a reset, titles for the head in
 	 * metadata.js), so they can stand in any app as tall as its window.
 	 *
-	 * The docs animate their own pages with a nested Glowing Ice: its `scope` is this
+	 * The docs animate their own pages with a nested PageTransitions: its `scope` is this
 	 * layout's route id, so an instance around the docs leaves navigations in here to it,
 	 * and the bar below stays put while pages pass.
 	 */
 	import { page } from '$app/state';
-	import { GlowingIce, within } from '#lib';
+	import { PageTransitions, within } from '#lib';
 	import docsRules from './docsRules.js';
 	import { DOCS, hrefOf } from './place.js';
 	import './reset.css';
@@ -46,9 +46,9 @@
 	</header>
 
 	<div class="ice-stage">
-		<GlowingIce rules={docsRules} scope={DOCS} scroll>
+		<PageTransitions rules={docsRules} scope={DOCS} scroll>
 			{@render children()}
-		</GlowingIce>
+		</PageTransitions>
 	</div>
 </div>
 

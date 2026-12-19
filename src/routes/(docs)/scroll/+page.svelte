@@ -43,8 +43,8 @@
 
 		<h2>Turning it on</h2>
 		<p>
-			Add <code>scroll</code>, and give the Glowing Ice a height to fill: the layout around it is
-			exactly as tall as the window, and the instance takes what is left. The document no longer
+			Add <code>scroll</code>, and give <code>PageTransitions</code> a height to fill: the layout around
+			it is exactly as tall as the window, and the instance takes what is left. The document no longer
 			scrolls; the page's stage does.
 		</p>
 		<Code file="src/routes/+layout.svelte" code={SCROLL} />
@@ -100,7 +100,7 @@
 
 		<h2>This page is the example</h2>
 		<p>
-			It stands on a stage of its own, inside the docs' Glowing Ice, which has
+			It stands on a stage of its own, inside the docs' <code>PageTransitions</code>, which has
 			<code>scroll</code>. You have read it to the end; follow the link below, and it leaves from
 			right here, while the next page starts at its top.
 		</p>

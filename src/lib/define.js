@@ -80,7 +80,7 @@
  */
 
 /**
- * The list it was given, for GlowingIce's `rules`: each a Rule, with the fields of its own.
+ * The list it was given, for PageTransitions' `rules`: each a Rule, with the fields of its own.
  * @template List
  * @typedef {{ [K in keyof List]: Rule & { [P in Exclude<keyof List[K], keyof Rule>]: List[K][P] } }} Defined
  */

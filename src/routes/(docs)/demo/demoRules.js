@@ -7,7 +7,7 @@ import { observed, slowed } from './live.svelte.js';
 import { stageIndex } from './stages.js';
 
 /*
- * The demo's own rules, for the Glowing Ice in demo/+layout.svelte. Every navigation inside
+ * The demo's own rules, for the PageTransitions in demo/+layout.svelte. Every navigation inside
  * the demo is one of four: into a form of ice from the field, back out to the field, or on
  * to a larger or smaller form. Each rule carries a `name` and a `how` of its own, and hooks
  * that tell the strip above the demo when it plays.

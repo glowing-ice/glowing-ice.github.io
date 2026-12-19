@@ -1,6 +1,6 @@
 <script>
 	/*
-	 * Scope: how nested Glowing Ice instances share the work, shown on an app that nests four,
+	 * Scope: how nested PageTransitions share the work, shown on an app that nests four,
 	 * then how to set it, what counts as inside, and what happens without it.
 	 */
 	import Code from '../Code.svelte';
@@ -28,9 +28,9 @@
 	<header class="gi-measure">
 		<h1 class="gi-title">Scope</h1>
 		<p class="gi-lead">
-			Layouts nest, and so can Glowing Ice. Give a nested one a <code>scope</code>, and each
-			navigation is still played once: by the deepest instance whose layout holds both pages, while
-			everything outside it stays put.
+			Layouts nest, and so can <code>PageTransitions</code>. Give a nested one a <code>scope</code>,
+			and each navigation is still played once: by the deepest instance whose layout holds both
+			pages, while everything outside it stays put.
 		</p>
 	</header>
 
@@ -45,10 +45,10 @@
 	<div class="gi-measure gi-prose">
 		<h2>Without it, everything moves</h2>
 		<p>
-			Every Glowing Ice watches the address. Nest one without a scope, and a navigation inside its
-			layout is seen by both: the outer one swaps its whole stage, the inner layout and its
-			navigation with it, while the inner one swaps the page as well. The bar you meant to keep
-			slides away with the page, and the page moves twice.
+			Every <code>PageTransitions</code> watches the address. Nest one without a scope, and a navigation
+			inside its layout is seen by both: the outer one swaps its whole stage, the inner layout and its
+			navigation with it, while the inner one swaps the page as well. The bar you meant to keep slides
+			away with the page, and the page moves twice.
 		</p>
 		<p>
 			With a scope, the inner instance tells the ones above it which layout it animates inside. When

@@ -9,7 +9,7 @@ import { defineRules, matchRule, passageOf } from './index.js';
  */
 
 /** @typedef {import('./index.js').Rule} Rule */
-/** @typedef {import('svelte').ComponentProps<typeof import('./GlowingIce.svelte').default>} Props */
+/** @typedef {import('svelte').ComponentProps<typeof import('./PageTransitions.svelte').default>} Props */
 
 describe('defineRules', () => {
 	it('returns the list as it is', () => {
@@ -85,7 +85,7 @@ describe('the types of defineRules', () => {
 	});
 });
 
-describe('the types of GlowingIce', () => {
+describe('the types of PageTransitions', () => {
 	it("take a layout's route id as scope", () => {
 		/** @type {Props['scope'][]} */
 		const scopes = ['/', '/(docs)/demo'];

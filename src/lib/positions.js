@@ -3,8 +3,8 @@
  *
  * Where the browser has the Navigation API, an entry is known by its key, which stays the
  * entry's through a reload, so the record is kept for the tab (sessionStorage) and outlives a
- * Glowing Ice that unmounts in between. Elsewhere SvelteKit's `snapshot()` keeps the places
- * (GlowingIce.svelte).
+ * PageTransitions that unmounts in between. Elsewhere SvelteKit's `snapshot()` keeps the places
+ * (PageTransitions.svelte).
  */
 
 const STORE = 'glowing-ice:positions';
@@ -59,7 +59,7 @@ export function here() {
 
 /**
  * Notes how far down a page is, for the entry it is on.
- * @param {string} scope The Glowing Ice it is kept for.
+ * @param {string} scope The PageTransitions it is kept for.
  * @param {string} place The entry's key.
  * @param {number} y
  */

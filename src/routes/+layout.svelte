@@ -1,11 +1,11 @@
 <script>
 	/*
 	 * The site around the docs: the head, a frame as tall as the window, which the docs need to
-	 * scroll their pages on stages, and a Glowing Ice for the way from the landing page into the
-	 * docs and back. The docs' own Glowing Ice, deeper in, plays the rest.
+	 * scroll their pages on stages, and a PageTransitions for the way from the landing page into the
+	 * docs and back. The docs' own, deeper in, plays the rest.
 	 */
 	import { page } from '$app/state';
-	import { GlowingIce } from '#lib';
+	import { PageTransitions } from '#lib';
 	import { METADATA } from './(docs)/metadata.js';
 	import { DOCS } from './(docs)/place.js';
 	import siteRules from './siteRules.js';
@@ -34,9 +34,9 @@
 </svelte:head>
 
 <div class="window">
-	<GlowingIce rules={siteRules}>
+	<PageTransitions rules={siteRules}>
 		{@render children()}
-	</GlowingIce>
+	</PageTransitions>
 </div>
 
 <style>

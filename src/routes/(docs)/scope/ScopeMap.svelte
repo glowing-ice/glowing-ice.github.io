@@ -1,6 +1,6 @@
 <script>
 	/*
-	 * An app's four nested Glowing Ice instances, drawn as nested frames: the site's, the app
+	 * An app's four nested PageTransitions, drawn as nested frames: the site's, the app
 	 * shell's, the docs' and a tour's inside them. Pick a navigation and the map plays it: the
 	 * deepest instance whose scope holds both ends lights up, and the page passes inside its
 	 * frame while everything outside stays put. Worked out with the real `within`.
@@ -82,15 +82,14 @@
 
 	const said = $derived.by(() => {
 		const both = `both ${PAGES[trip.from]} and ${PAGES[trip.to]}`;
-		if (player === 0)
-			return `No deeper scope holds ${both}, so the site's own Glowing Ice plays it.`;
+		if (player === 0) return `No deeper scope holds ${both}, so the site's own instance plays it.`;
 		const aside = LEVELS.slice(0, player).map((level) => `the ${level.name.toLowerCase()}`);
 		const list =
 			aside.length > 1 ? `${aside.slice(0, -1).join(', ')} and ${aside.at(-1)}` : aside[0];
 		const verbs = aside.length > 1 ? 'step aside and hold' : 'steps aside and holds';
 		const name = LEVELS[player].name.toLowerCase();
 		const owner = name.endsWith('s') ? `${name}'` : `${name}'s`;
-		return `The ${owner} Glowing Ice plays it: its scope holds ${both}. Outside it, ${list} ${verbs} still.`;
+		return `The ${owner} instance plays it: its scope holds ${both}. Outside it, ${list} ${verbs} still.`;
 	});
 </script>
 

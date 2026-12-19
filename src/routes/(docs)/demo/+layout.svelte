@@ -1,13 +1,13 @@
 <script>
 	/*
-	 * The demo: a field of five forms of sea ice, and a page for each. Its own Glowing Ice
+	 * The demo: a field of five forms of sea ice, and a page for each. Its own PageTransitions
 	 * (scope: this layout) plays every navigation inside it, so the strip above, which names
-	 * each rule as it plays, holds still; the docs' Glowing Ice only brings the demo in and
+	 * each rule as it plays, holds still; the docs' only brings the demo in and
 	 * out.
 	 */
 	import { afterNavigate } from '$app/navigation';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { GlowingIce, passageOf, within } from '#lib';
+	import { PageTransitions, passageOf, within } from '#lib';
 	import { DOCS } from '../place.js';
 	import demoRules, { DEMO, SLOW, STAGE } from './demoRules.js';
 	import { live } from './live.svelte.js';
@@ -90,10 +90,10 @@
 						{demoRules.find((rule) => rule.name === live.rule)?.how}
 					</span>{/if}
 			{:else if arrival.by === 'docs'}
-				In from {arrival.from}: the docs' own Glowing Ice played that one, as it does for every page
-				of the docs.
+				In from {arrival.from}: the docs' own rules played that one, as they do for every page of
+				the docs.
 			{:else}
-				In from {arrival.from}, outside the docs: the Glowing Ice around them played that one.
+				In from {arrival.from}, outside the docs: the rules around them played that one.
 			{/if}
 			{#if reducedMotion.current}
 				<span class="said-still">
@@ -104,9 +104,9 @@
 	</section>
 
 	<div class="demo-stage">
-		<GlowingIce rules={slow ? SLOW : demoRules} scope={DEMO} scroll>
+		<PageTransitions rules={slow ? SLOW : demoRules} scope={DEMO} scroll>
 			{@render children()}
-		</GlowingIce>
+		</PageTransitions>
 	</div>
 </div>
 

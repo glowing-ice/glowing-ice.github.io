@@ -68,8 +68,8 @@
 		<a class="home" href={hrefOf()}>Glowing Ice</a>
 		<h1 class="gi-title">Guide</h1>
 		<p class="gi-lead">
-			Put Glowing Ice around a layout and list your rules. The page you leave and the page you reach
-			share the screen for one transition, and your rules say which one plays.
+			Put <code>PageTransitions</code> around a layout and list your rules. The page you leave and the
+			page you reach share the screen for one transition, and your rules say which one plays.
 		</p>
 	</header>
 
@@ -90,8 +90,8 @@
 
 		<h2>Wrap a layout</h2>
 		<p>
-			Put <code>GlowingIce</code> around a layout's children. Whenever a navigation changes the page under
-			that layout, the old page and the new one pass on a shared stage.
+			Put <code>PageTransitions</code> around a layout's children. Whenever a navigation changes the page
+			under that layout, the old page and the new one pass on a shared stage.
 		</p>
 		<Code file="src/routes/+layout.svelte" code={LAYOUT} />
 		<p>
@@ -112,7 +112,8 @@
 
 		<h2>Nested layouts</h2>
 		<p>
-			A layout further down can run its own Glowing Ice with its own rules. Give it
+			A layout further down can run a <code>PageTransitions</code> of its own, with its own rules.
+			Give it
 			<code>scope</code>, the route id of its layout, and the instances above leave every navigation
 			inside that layout to it, so the layout's own chrome stays put while its pages pass.
 		</p>

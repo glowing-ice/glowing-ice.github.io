@@ -4,7 +4,7 @@ import { breakUp } from './break-up.js';
 
 /*
  * The rules around the whole site (the instance in this folder's +layout.svelte). The docs
- * nest a Glowing Ice of their own, which plays every navigation inside them, so these only
+ * nest a PageTransitions of their own, which plays every navigation inside them, so these only
  * play the way from the landing page into the docs, and back.
  */
 

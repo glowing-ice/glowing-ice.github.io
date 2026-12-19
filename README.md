@@ -18,20 +18,20 @@ It needs SvelteKit 3 and Svelte 5.
 
 ## Use
 
-Put `GlowingIce` around a layout's children, and list your rules:
+Put `PageTransitions` around a layout's children, and list your rules:
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
 <script>
-	import { GlowingIce } from 'glowing-ice';
+	import { PageTransitions } from 'glowing-ice';
 	import rules from './transitionRules.js';
 
 	let { children } = $props();
 </script>
 
-<GlowingIce {rules}>
+<PageTransitions {rules}>
 	{@render children()}
-</GlowingIce>
+</PageTransitions>
 ```
 
 ```js
