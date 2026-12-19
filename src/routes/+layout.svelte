@@ -3,7 +3,7 @@
 	 * The site around the docs: the head, a frame as tall as the window, which the docs need to
 	 * scroll their pages on stages, and a PageTransitions for the way from the landing page into the
 	 * docs and back. The docs' own, deeper in, plays the rest. And the site's sounds, unless a
-	 * visitor mutes them.
+	 * visitor mutes them, and the count of its visits.
 	 */
 	import { InteractionSounds } from 'cuelume-svelte';
 	import { page } from '$app/state';
@@ -12,11 +12,13 @@
 	import { DOCS, hrefOf } from './(docs)/place.js';
 	import { cueOf, soundBy } from './(docs)/sounds.svelte.js';
 	import siteRules from './siteRules.js';
+	import { countVisits } from './visits.js';
 	import './app.css';
 
 	let { children } = $props();
 
 	$effect(() => soundBy(siteRules));
+	countVisits();
 
 	const LOST = { title: 'Glowing Ice — Page Not Found', description: METADATA['/'].description };
 	const meta = $derived(

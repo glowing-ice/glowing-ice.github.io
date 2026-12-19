@@ -79,6 +79,8 @@ they are documentation for users too.
   plays the rest.
 - Its sounds are by `cuelume-svelte`, and on until a visitor mutes them. A rule's `cue` says how its
   passage sounds (`(docs)/sounds.svelte.js`). The library has no sound, and no need to know of it.
+- GoatCounter counts its visits (`visits.js`), at the public address only, so a preview or a test
+  doesn't count.
 - It imports the library as `#lib`. Code it shows to readers is in `samples.js` and imports
   `glowing-ice`, as theirs would.
 - What the library does is described in the README, the guide (`src/routes/(docs)/guide/+page.svelte`), its
