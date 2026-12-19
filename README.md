@@ -5,6 +5,9 @@ the screen for one transition, and your rules say which one plays.
 
 Guide, rules by example and a demo: https://glowing-ice.github.io/
 
+For coding agents, the guide is in Markdown too: in `node_modules/glowing-ice/dist/docs/`, as it was
+for the installed version, and at https://glowing-ice.github.io/llms.txt, as it is now.
+
 ## Install
 
 Glowing Ice is a prerelease until SvelteKit takes two changes (see [Known limits](#known-limits)).
@@ -57,9 +60,10 @@ export default defineRules([
 - **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
   deepest instance whose layout holds both pages.
 - **`scroll`** gives each page a stage of its own to scroll on, so neither page jumps, and back and
-  forward return to where you were.
+  forward return to where you were. It needs a height to fill: a layout as tall as the window.
 - **`glowing-ice/transitions`** has three to start with: `thaw`, `grow` (a page grows out of the
-  tile that leads to it) and `sink`.
+  tile that leads to it) and `sink`. `grow` finds its two ends by `data-gi-grow-tile` on the tile and
+  `data-gi-grow-stage` on the page's picture, with the same name in both.
 - Under `prefers-reduced-motion: reduce`, and after a swipe the browser animated itself, pages
   swap at once.
 

@@ -3,6 +3,9 @@
  * landing page. The app around them renders them in its head.
  */
 
+/** The pages that are in Markdown too, for coding agents (routes/[page].md). */
+export const MARKDOWN = ['guide', 'rules', 'scope', 'scroll'];
+
 /** @type {Record<string, { title: string, description: string }>} */
 export const METADATA = {
 	'/': {

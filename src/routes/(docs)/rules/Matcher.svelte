@@ -62,7 +62,7 @@
 {/snippet}
 
 <div class="matcher">
-	<div class="play">
+	<div class="play" data-live>
 		<Choices
 			legend="Pick a navigation"
 			name="journal-case"

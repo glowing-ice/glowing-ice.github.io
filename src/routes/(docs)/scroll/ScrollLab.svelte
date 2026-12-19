@@ -85,7 +85,7 @@
 	{/if}
 {/snippet}
 
-<div class="lab">
+<div class="lab" data-live>
 	<div class="lab-windows">
 		<figure class="lab-window">
 			<figcaption>

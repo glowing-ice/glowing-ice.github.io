@@ -16,7 +16,7 @@ bun run test:unit -- --run                        # without --run it watches
 bun run test:unit -- --run src/lib/rules.spec.js  # one file
 bun run test:e2e                                  # builds the site, then three browsers
 bun run test:e2e grow --project=chromium          # one file, one browser
-bun run prepack                                   # dist/, as npm gets it
+bun run prepack                                   # dist/, as npm gets it; builds the site for its docs
 ```
 
 Before a change is done: lint, check, unit and e2e. `check` covers `src` only, not `e2e`.
@@ -69,6 +69,10 @@ they are documentation for users too.
   Rules, Scope and Scroll pages, and the JSDoc. Change them together.
 - A new page needs an entry in `metadata.js`, in the layout's `sections`, and in `PAGES` in
   `e2e/site.spec.ts`.
+- The pages in `MARKDOWN` (`metadata.js`) are in Markdown too, for agents that use the library: at
+  `/guide.md` and so on, listed in `/llms.txt`, and in the package's `dist/docs`. `markdown.js` makes
+  them from the built pages, so never write them by hand. It fails the build on an element it
+  doesn't know: teach it the element, or mark a live figure `data-live`.
 
 ## Style
 

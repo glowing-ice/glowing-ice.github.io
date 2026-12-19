@@ -30,13 +30,15 @@
 		{
 			name: 'scroll',
 			type: 'boolean',
-			about: 'Each page scrolls on its own stage, and back and forward return to where it was.',
+			about:
+				'Each page scrolls on its own stage, and back and forward return to where it was. It needs a height to fill.',
 			href: hrefOf('scroll')
 		},
 		{
 			name: 'debug',
 			type: 'boolean',
-			about: 'Logs each navigation, its route ids and the rule it matched.'
+			about:
+				'Logs each navigation, its route ids and the rule it matched. The logs are warnings, which Vite also prints in the terminal when a coding agent runs the dev server.'
 		},
 		{ name: 'children', type: 'Snippet', about: "The layout's children." }
 	];
@@ -128,7 +130,8 @@
 			While two pages pass, they share the screen; when the document scrolls, they share its scroll
 			too, and the page you leave jumps. With <code>scroll</code>, each page scrolls on a stage of
 			its own: the old one leaves from where you were, the new one starts at its top, and back and
-			forward return each to where it was.
+			forward return each to where it was. The stage needs a height to fill, so the layout around it
+			is as tall as the window.
 			<a href={hrefOf('scroll')}>Scroll</a> shows the difference side by side.
 		</p>
 

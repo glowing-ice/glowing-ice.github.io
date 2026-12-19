@@ -131,7 +131,7 @@
 	{/if}
 {/snippet}
 
-<div class="scope-map">
+<div class="scope-map" data-live>
 	<div class="scope-pick">
 		<Choices
 			legend="Pick a navigation"

@@ -11,3 +11,6 @@ In the prereleases the component was called `GlowingIce`. It still answers to th
 
 Rules are typed against the app they are in: `defineRules` checks a list's route ids, its
 transitions' `params` and what `when` reads, and `scope` takes the route id of a layout.
+
+For coding agents, the guide comes in Markdown: with the package, in `dist/docs`, and on the site, from
+`llms.txt`. `debug` logs warnings, which Vite passes on to an agent's terminal.

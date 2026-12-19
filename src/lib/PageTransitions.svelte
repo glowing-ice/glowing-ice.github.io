@@ -155,7 +155,9 @@
 
 		if (debug) {
 			const route = `${from?.route.id ?? '(none)'} → ${to.route.id}`;
-			console.log(
+			// A warning, as Vite passes those on to the terminal when a coding agent runs the dev
+			// server, and passes no plain log on.
+			console.warn(
 				`[glowing-ice ${scope ?? '/'}]`,
 				passage.type,
 				passage.direction,

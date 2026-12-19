@@ -35,3 +35,32 @@ test('an address with no page keeps the bar, and leads back to the guide', async
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guide');
 	await expect(page).toHaveTitle(/Guide: /);
 });
+
+test('the docs are in Markdown too, and llms.txt leads to each', async ({ page, request }) => {
+	const index = await (await request.get('/llms.txt')).text();
+
+	for (const name of ['guide', 'rules', 'scope', 'scroll']) {
+		await page.goto(`/${name}`);
+		const href = await page.locator('link[type="text/markdown"]').getAttribute('href');
+		const response = await request.get(new URL(href ?? '', page.url()).href);
+		expect(response.ok(), `${name}.md`).toBe(true);
+		const markdown = await response.text();
+
+		// Every section and every sample of the page is in it.
+		const headings = await page.locator('article h2').allTextContents();
+		for (const heading of headings) expect(markdown).toContain(`## ${heading.trim()}`);
+		const samples = await page.locator('article pre.gi-code').allTextContents();
+		expect(samples.length).toBeGreaterThan(0);
+		// In a list, a sample is set in.
+		const flat = (text: string) => text.replace(/^\s+/gm, '');
+		for (const sample of samples) expect(flat(markdown)).toContain(flat(sample));
+
+		for (const [, file] of markdown.matchAll(/\]\((\w+\.md)/g)) {
+			expect((await request.get(`/${file}`)).ok(), `${file}, from ${name}.md`).toBe(true);
+		}
+		expect(index).toContain(`(https://glowing-ice.github.io/${name}.md)`);
+	}
+
+	await page.goto('/demo');
+	await expect(page.locator('link[type="text/markdown"]')).toHaveCount(0);
+});

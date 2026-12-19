@@ -6,8 +6,8 @@
 	 */
 	import { page } from '$app/state';
 	import { PageTransitions } from '#lib';
-	import { METADATA } from './(docs)/metadata.js';
-	import { DOCS } from './(docs)/place.js';
+	import { MARKDOWN, METADATA } from './(docs)/metadata.js';
+	import { DOCS, hrefOf } from './(docs)/place.js';
 	import siteRules from './siteRules.js';
 	import './app.css';
 
@@ -18,12 +18,16 @@
 		page.error ? LOST : (METADATA[page.route.id?.replace(DOCS, '') ?? '/'] ?? METADATA['/'])
 	);
 	const address = $derived(page.url.origin + page.url.pathname);
+	const markdown = $derived(MARKDOWN.find((name) => page.route.id === `${DOCS}/${name}`));
 </script>
 
 <svelte:head>
 	<title>{meta.title}</title>
 	<meta name="description" content={meta.description} />
 	{#if !page.error}<link rel="canonical" href={address} />{/if}
+	{#if markdown}
+		<link rel="alternate" type="text/markdown" href={hrefOf(`${markdown}.md`)} />
+	{/if}
 	<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Glowing Ice" />
