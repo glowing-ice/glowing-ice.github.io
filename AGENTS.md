@@ -78,6 +78,11 @@ they are documentation for users too.
   can be clicked before the app has started; the next page then loads whole, with no transition.
 - Read what a transition plays from its animation's keyframes, as `demo.spec.ts` does, not from a
   moment of how it looks.
+- To look at a transition as it plays, start it `slowly` (`e2e/app.ts`), then let it go on `atSpeed` or
+  `end` it. On a busy machine half a second can pass between two frames, and a test that waits for a
+  moment in between would wait for good.
+- Tests share nothing, so they run side by side: on GitHub one for each core, and each browser on a
+  machine of its own (`ci.yml`).
 - See a new test fail before trusting it: break the line it is for.
 - Two tests are expected to fail (`test.fail`) without the Navigation API, until SvelteKit takes
   [#18046](https://github.com/sveltejs/kit/pull/18046) and

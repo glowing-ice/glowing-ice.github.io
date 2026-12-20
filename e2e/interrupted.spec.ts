@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { open } from './app';
+import { open, slowly } from './app';
 
 /*
  * A page that is told to leave while it still arrives. It should leave from where it is seen, and
@@ -151,6 +151,7 @@ test.describe('A page told to leave while it arrives', () => {
 
 	test('freezes again from as far as it had thawed', async ({ page }) => {
 		await open(page, '/guide');
+		await slowly(page);
 		const before = await partwayIn(page, 'Rules', () => section(page, 'Rules'));
 		expect(before.opacity).toBeGreaterThan(0.2);
 		expect(before.opacity).toBeLessThan(0.8);

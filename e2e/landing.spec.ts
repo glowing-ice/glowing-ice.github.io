@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DOCS, open, SITE } from './app';
+import { DOCS, end, open, SITE, slowly } from './app';
 
 /*
  * The way from the landing page into the docs, and back: whole ice that breaks up over the page
@@ -30,7 +30,7 @@ async function landed(page: Page, heading: string) {
 		.toEqual({ pages: [heading], shards: 0 });
 }
 
-/** Reads the stages while the ice is in pieces, once its shards have moved. */
+/** Reads the stages while the ice is in pieces, once its shards have moved. Play it `slowly`. */
 async function inPieces(page: Page) {
 	const seen = await page.waitForFunction((site) => {
 		const shards = [...document.querySelectorAll<HTMLElement>('.shard')];
@@ -63,6 +63,7 @@ test.describe('The landing page', () => {
 	test('is whole ice until it leaves, then breaks up over the guide', async ({ page }) => {
 		await open(page, '/');
 		await landed(page, 'Glowing Ice');
+		await slowly(page);
 		await guide(page).click();
 		expect(await inPieces(page)).toEqual({
 			shards: 16,
@@ -71,12 +72,14 @@ test.describe('The landing page', () => {
 			under: 'Guide',
 			hidden: true
 		});
+		await end(page);
 		await landed(page, 'Guide');
 		await expect(page).toHaveURL('/guide');
 	});
 
 	test('freezes whole again, by the mark and by the back button', async ({ page }) => {
 		await open(page, '/guide');
+		await slowly(page);
 		await mark(page).click();
 		expect(await inPieces(page)).toMatchObject({
 			shards: 16,
@@ -84,11 +87,13 @@ test.describe('The landing page', () => {
 			above: true,
 			under: 'Guide'
 		});
+		await end(page);
 		await landed(page, 'Glowing Ice');
 		await expect(page.locator('.landing')).toHaveCSS('opacity', '1');
 
 		await guide(page).click();
 		await landed(page, 'Guide');
+		await slowly(page);
 		await page.goBack();
 		expect(await inPieces(page)).toMatchObject({
 			shards: 16,
@@ -96,11 +101,13 @@ test.describe('The landing page', () => {
 			above: true,
 			under: 'Guide'
 		});
+		await end(page);
 		await landed(page, 'Glowing Ice');
 	});
 
 	test('can be left while it still freezes', async ({ page }) => {
 		await open(page, '/guide');
+		await slowly(page);
 		await mark(page).click();
 		await inPieces(page);
 		// It breaks up from where its shards are, so it must not be cut into shards again.
@@ -117,6 +124,7 @@ test.describe('The landing page', () => {
 		// As a reader would, without waiting for the page to hold still.
 		await guide(page).evaluate((link: HTMLAnchorElement) => link.click());
 		await expect(page).toHaveURL('/guide');
+		await end(page);
 		await landed(page, 'Guide');
 		expect(await page.evaluate(() => (window as unknown as { most: number }).most)).toBe(16);
 		// Nor does the freezing, which ends first, make it whole again over the guide.
@@ -127,8 +135,10 @@ test.describe('The landing page', () => {
 
 	test('leads to the demo the same way, which says who played it', async ({ page }) => {
 		await open(page, '/');
+		await slowly(page);
 		await page.getByRole('link', { name: 'See the demo' }).click();
 		expect(await inPieces(page)).toMatchObject({ under: 'Five forms of sea ice' });
+		await end(page);
 		await landed(page, 'Five forms of sea ice');
 		await expect(page.locator('.said')).toContainText('In from the landing page');
 	});
