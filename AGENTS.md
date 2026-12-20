@@ -29,6 +29,12 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - When the document scrolls, SvelteKit scrolls it after the pages have swapped. `hold` then moves the
   leaving page by as much the other way, and `inPlace` lets a transition measure as if it had
   already. `e2e/document.spec.ts` runs the site that way.
+- The page on show is in the layout's flow. `leave` takes a page out of it, at the size `onNavigate`
+  noted while that page was still alone. What the elements hold may be a nested layout, so each has to
+  pass a fixed height on to the stages that scroll in there: that is what `min-height: 0` is for.
+  `e2e/wrappers.spec.ts` gives the site footers at two levels to test this.
+- When a nested layout leaves as a whole, its instance must not `hold` its pages: the one around it
+  moves them all.
 - Each page has two elements. The outer one, `.glowing-ice-page`, plays the way out. The inner one,
   `.glowing-ice-stage`, plays the way in. With only one, a page that leaves while it is still arriving
   would jump or end in the wrong place, because Svelte's transitions measure the element when they

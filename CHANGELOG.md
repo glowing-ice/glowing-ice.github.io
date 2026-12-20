@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+The page on show now stands in its layout like any other element. It used to be `position: absolute`,
+so in a layout without a fixed height `PageTransitions` was 0 px tall, and a footer after it landed on
+top of the page. Now the footer is below the page, in nested layouts too. Only the page that leaves
+is absolute, at the size it had.
+
+This can change how your app looks:
+
+- Without a fixed height, what comes after `PageTransitions` moves down, below the page. A
+  transition's `node` is then as tall as the whole page, so `raw_scale` shrinks a long page towards a
+  middle that may be off screen.
+- With a fixed height, `PageTransitions` now leaves room for what stands beside it in a flex layout,
+  such as a header or a sidebar. It used to be as large as the layout itself, and ran out of it.
+
+When you left a nested layout while one of its pages was still on its way out, that page jumped by as
+far as the document scrolled. It now stays where it was.
+
 ## 0.2.0 (2026-12-19)
 
 The first release: `PageTransitions`, which plays a transition for each navigation, chosen by rules, with

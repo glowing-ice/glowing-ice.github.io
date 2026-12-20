@@ -6,6 +6,12 @@
 	 * layout, the old page and the new one share the stage for the length of a transition,
 	 * and the first rule matching the navigation (rules.js) says which transition plays.
 	 *
+	 * What it puts around those children is part of the layout. The page on show stands in it like
+	 * any other element, as tall as what it holds, or as the layout lets it be. Only a page that
+	 * leaves is taken out of it, at the size it had, so the new one has the place to itself. Those
+	 * children may be a deeper layout with a PageTransitions of its own, so a fixed height has to
+	 * reach through this one to the stages that scroll in there.
+	 *
 	 * Each page stands in two boxes: it leaves by the outer one, and arrives on the inner one, its
 	 * stage. Svelte's transitions take an element as they find it for how it looks at rest. On one
 	 * box, a page told to leave while it still arrived would be taken half faded, or half across the
@@ -45,10 +51,10 @@
 
 	/**
 	 * A page on the stage: the rule it arrived by, and, once a newer page replaces it, the
-	 * rule it leaves by (the newer page's). Also its stage (`node`), and, when it arrives by back or
-	 * forward, how far down to scroll that. `swiped` and `swipedAway`: it arrived, or left, by
-	 * a swipe the browser animated, so it moves at once.
-	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, restore?: number }} Entry
+	 * rule it leaves by (the newer page's). Also its stage (`node`), its `size` as it was told to
+	 * leave, and, when it arrives by back or forward, how far down to scroll its stage. `swiped` and
+	 * `swipedAway`: it arrived, or left, by a swipe the browser animated, so it moves at once.
+	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, size?: { width: string, height: string }, restore?: number }} Entry
 	 */
 
 	const SCOPES = Symbol.for('glowing-ice.scopes');
@@ -78,7 +84,7 @@
 	/** @type {{ path: string, swap: boolean, rule?: Rule, swiped: boolean, restore?: number } | null} */
 	let pending = null;
 
-	/** The box both pages stand in. */
+	/** The box the pages stand in. */
 	/** @type {HTMLElement} */
 	let box;
 
@@ -158,10 +164,13 @@
 		const { from, to } = navigation;
 		if (!to || to.url.pathname === from?.url.pathname) return;
 
-		const { left, top } = box.getBoundingClientRect();
-		// To where the page was, or to the top. Where a #hash is, its own transition decides:
-		// SvelteKit scrolls to it as it is drawn by then.
-		before = { left, top, scroll: to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 }) };
+		// When the layout this one is in leaves too, the PageTransitions around it moves them both.
+		if (!scope || within(to.route.id, scope)) {
+			const { left, top } = box.getBoundingClientRect();
+			// To where the page was, or to the top. Where a #hash is, its own transition decides:
+			// SvelteKit scrolls to it as it is drawn by then.
+			before = { left, top, scroll: to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 }) };
+		}
 
 		const key = here();
 		const back = scroll && navigation.type === 'popstate' && key;
@@ -174,6 +183,14 @@
 		const passage = passageOf(navigation);
 		const rule = deeper ? undefined : matchRule(rules, passage);
 		pending = { path: to.url.pathname, swap: !deeper, rule, swiped: browserAnimated, restore };
+
+		// The page has the place to itself still. The used values: a rectangle would be as large as
+		// a transition draws it, and an offset is in whole pixels, which can break a line elsewhere.
+		const shown = entry.node?.parentElement;
+		if (shown && !deeper) {
+			const { width, height } = getComputedStyle(shown);
+			entry.size = { width, height };
+		}
 
 		if (debug) {
 			const route = `${from?.route.id ?? '(none)'} → ${to.route.id}`;
@@ -216,10 +233,8 @@
 		if (!x && !y) return;
 		for (const { style } of /** @type {Iterable<HTMLElement>} */ (box.children)) {
 			if (style === entry.node?.parentElement?.style) continue;
-			const left = (parseFloat(style.left) || 0) + x;
-			const top = (parseFloat(style.top) || 0) + y;
-			// All four sides, so it keeps its size.
-			style.inset = `${top}px ${-left}px ${-top}px ${left}px`;
+			style.left = `${(parseFloat(style.left) || 0) + x}px`;
+			style.top = `${(parseFloat(style.top) || 0) + y}px`;
 		}
 	}
 
@@ -333,9 +348,18 @@
 		return play(node, arriving.rule?.intro ?? arriving.rule?.transition, arriving.swiped, options);
 	}
 
+	// The leaving page gives its place to the arriving one, before any transition measures them.
 	/** @param {HTMLElement} node @param {Entry} leaving @param {{ direction: 'in' | 'out' | 'both' }} options */
 	function leave(node, leaving, options) {
-		node.style.zIndex = '0';
+		const { width, height } = leaving.size ?? { width: '100%', height: '100%' };
+		Object.assign(node.style, {
+			position: 'absolute',
+			left: '0',
+			top: '0',
+			width,
+			height,
+			zIndex: '0'
+		});
 		return play(
 			node,
 			leaving.leaving?.outro ?? leaving.leaving?.transition,
@@ -369,28 +393,26 @@
 </div>
 
 <style>
-	.glowing-ice {
-		position: relative;
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		justify-content: stretch;
-		min-width: 100%;
-		min-height: 100%;
-		height: 100%;
-	}
-
-	/* Pages share the place while they pass, so each fills it. */
+	/*
+	 * Each of the three takes the height it is given, and is as tall as its page where it is given
+	 * none. `min-height: 0` lets it be shorter than its page: in a layout as tall as the window, a
+	 * stage that scrolls, here or in a layout deeper in, then gets what room there is.
+	 */
+	.glowing-ice,
 	.glowing-ice-page,
 	.glowing-ice-stage {
-		position: absolute;
-		inset: 0;
+		position: relative;
 		display: flex;
-		flex: 1;
+		flex: auto;
 		flex-direction: column;
-		justify-content: stretch;
-		min-width: 100%;
-		min-height: 100%;
+		min-height: 0;
+	}
+
+	.glowing-ice {
+		flex: 1;
+		width: 100%;
+		min-width: 0;
+		height: 100%;
 	}
 
 	/* With `scroll`, each page scrolls on its own stage: the leaving page keeps its place

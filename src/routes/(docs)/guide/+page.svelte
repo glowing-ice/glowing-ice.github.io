@@ -148,6 +148,42 @@
 			navigation.
 		</p>
 
+		<h2 id="layout">What it adds to your layout</h2>
+		<p>
+			Say your layout has a footer after <code>PageTransitions</code>. It stands right below the
+			page, however long the page is, as it would without Glowing Ice. When you follow a link, the
+			footer moves at once to where the new page ends, and the old page goes out over it, at the
+			size it had. A nested layout can have a footer of its own, and that works the same way.
+		</p>
+		<p>
+			Each <code>PageTransitions</code> adds three elements: <code>.glowing-ice</code>, in it a
+			<code>.glowing-ice-page</code> for each page, and in that a
+			<code>.glowing-ice-stage</code>. The stage holds what your layout renders: a page, or a nested
+			layout. A few things are different in there:
+		</p>
+		<ul>
+			<li>
+				<strong>Auto margins make a page narrow.</strong> The stage is a flex column. If a page's
+				outermost element has <code>max-width: 40rem; margin: 0 auto</code>, it gets only as wide as
+				its text. Add <code>width: 100%</code>.
+			</li>
+			<li>
+				<strong>Margins add up.</strong> If a page starts with two paragraphs, each with a margin of 20px,
+				they stand 40px apart, not 20. Inside an element of the page's own, margins collapse as usual.
+			</li>
+			<li>
+				<strong>A fixed height holds the page too.</strong> In a layout with
+				<code>height: 100dvh</code>, a long page runs on over the footer. Use
+				<code>min-height: 100dvh</code>, or let each page
+				<a href={hrefOf('scroll')}>scroll on its own stage</a>.
+			</li>
+			<li>
+				<strong>A transition gets the whole page.</strong> <code>raw_scale</code> shrinks a page
+				towards its middle, and the middle of a long page can be far below the screen. With
+				<code>scroll</code>, it is the middle of the stage.
+			</li>
+		</ul>
+
 		<h2>Pages that scroll</h2>
 		<p>
 			While two pages pass, they share the screen, but not their places: the old one leaves from

@@ -53,6 +53,11 @@
 			scrolls; the page's stage does.
 		</p>
 		<Code file="src/routes/+layout.svelte" code={SCROLL} />
+		<p>
+			In a nested layout, the height has to get there. Every <code>PageTransitions</code> further
+			out passes it on, and so must the elements of your own layouts in between:
+			<code>height: 100%</code> on the nested layout's outermost element does it.
+		</p>
 
 		<h2>Back and forward come back to where you were</h2>
 		<p>
