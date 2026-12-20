@@ -61,6 +61,7 @@
 	 */
 
 	const SCOPES = Symbol.for('glowing-ice.scopes');
+	const STAGES = Symbol.for('glowing-ice.stages');
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');
 
 	// Tell the PageTransitions above which layout this one animates inside, and collect the same
@@ -80,6 +81,12 @@
 		};
 	});
 
+	// This one may stand on a stage of the PageTransitions above, which scrolls when a page changes in
+	// here. So it can have that done first, or tried out, before it measures where things are.
+	/** @type {{ settle: () => void, ahead: () => () => void } | undefined} */
+	const around = getContext(STAGES);
+	setContext(STAGES, { settle, ahead });
+
 	/** @type {Entry} */
 	let entry = { id: 0, path: page.url.pathname };
 
@@ -93,8 +100,9 @@
 
 	/**
 	 * Where that box was on screen as a page change began, with which page on show, and where
-	 * SvelteKit will scroll the window, if that is known. Kept until it has.
-	 * @type {{ left: number, top: number, shown: Entry, scroll: { x: number, y: number } | null } | null}
+	 * SvelteKit will scroll the window, if that is known. `down` is where to scroll the stage, when a
+	 * deeper instance changes the page on it. Kept until all that is done.
+	 * @type {{ left: number, top: number, shown: Entry, scroll: { x: number, y: number } | null, down?: number } | null}
 	 */
 	let before = null;
 
@@ -164,6 +172,7 @@
 	onNavigate((navigation) => {
 		const browserAnimated = swiped && navigation.type === 'popstate';
 		swiped = false;
+		before = null;
 		const { from, to } = navigation;
 		if (!to || to.url.pathname === from?.url.pathname) return;
 
@@ -184,6 +193,12 @@
 		const deeper = below.some(
 			(claim) => within(from?.route.id, claim) && within(to.route.id, claim)
 		);
+		// The page changes on this one's stage, which stays. SvelteKit would scroll a document to the
+		// top then, or back to where it was, so the stage goes there too. A #hash it scrolls to itself.
+		if (before && deeper && scroll) {
+			if (navigation.type === 'popstate') before.down = restore;
+			else if (!to.url.hash && !staysPut(navigation)) before.down = 0;
+		}
 		const passage = passageOf(navigation);
 		const rule = deeper ? undefined : matchRule(rules, passage);
 		pending = { path: to.url.pathname, swap: !deeper, rule, swiped: browserAnimated, restore };
@@ -213,15 +228,50 @@
 		}
 	});
 
-	// SvelteKit has scrolled by now, and nothing is painted yet.
-	afterNavigate(() => {
-		if (before) {
-			hold(...moved(before));
-			// A page that was there already may be arriving still: its own navigation aimed it.
-			if (entry.node && entry !== before.shown) aim(entry.node);
-		}
+	/**
+	 * Whether the link followed says to leave the scroll alone, as SvelteKit reads it.
+	 * @param {Parameters<Parameters<typeof onNavigate>[0]>[0]} navigation
+	 */
+	function staysPut(navigation) {
+		const link = navigation.type === 'link' ? navigation.event.target : null;
+		const said = link instanceof Element && link.closest('[data-sveltekit-reset]');
+		return said && said.getAttribute('data-sveltekit-reset') === 'false';
+	}
+
+	afterNavigate(settle);
+
+	/**
+	 * Puts the pages in their places. SvelteKit has scrolled by now, and nothing is painted yet. The
+	 * instances further out go first, whichever of them SvelteKit calls first: this one moves with
+	 * their stages.
+	 */
+	function settle() {
+		around?.settle();
+		if (!before) return;
+		const { shown, down } = before;
+		if (entry.node && down !== undefined) entry.node.scrollTop = down;
+		hold(...moved(before));
+		// A page that was there already may be arriving still: its own navigation aimed it.
+		if (entry.node && entry !== shown) aim(entry.node);
 		before = null;
-	});
+	}
+
+	/**
+	 * Scrolls the stages a deeper instance stands on to where `settle` will.
+	 * @returns {() => void} Puts them back.
+	 */
+	function ahead() {
+		const back = around?.ahead();
+		const { node } = entry;
+		const down = before?.down;
+		if (!node || down === undefined) return () => back?.();
+		const { scrollTop } = node;
+		node.scrollTop = down;
+		return () => {
+			node.scrollTop = scrollTop;
+			back?.();
+		};
+	}
 
 	/**
 	 * Has a page scale and turn about the middle of what is on screen of it: that of a long page
@@ -263,13 +313,14 @@
 	 * Lets a transition measure with both pages where they are about to be. One that returns a
 	 * function, as `gi_grow` and Svelte's `crossfade` do, measures before SvelteKit scrolls. So the
 	 * window is scrolled for it, and then put back: the scroll itself stays SvelteKit's, which a
-	 * link can tell to leave it alone.
+	 * link can tell to leave it alone. So are the stages this instance stands on.
 	 * @template T
 	 * @param {() => T} measure
 	 * @returns {T}
 	 */
 	function inPlace(measure) {
 		if (!before?.scroll) return measure();
+		const back = around?.ahead();
 		const { scrollX, scrollY } = window;
 		window.scrollTo({ left: before.scroll.x, top: before.scroll.y, behavior: 'instant' });
 		const [x, y] = moved(before);
@@ -279,6 +330,7 @@
 		} finally {
 			hold(-x, -y);
 			window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+			back?.();
 		}
 	}
 
@@ -423,11 +475,22 @@
 		min-height: 0;
 	}
 
+	/* A stage that scrolls has room for all of its page, whose elements keep the height they ask for. */
+	:global(:where(.glowing-ice-stage--scroll > *)) {
+		flex-shrink: 0;
+	}
+
 	:global(:where(.glowing-ice)) {
 		flex: 1;
 		width: 100%;
 		min-width: 0;
 		height: 100%;
+	}
+
+	/* So does an instance right on it, unless a stage deeper in scrolls, and needs a height to fill. */
+	:global(:where(.glowing-ice-stage--scroll > .glowing-ice:not(:has(.glowing-ice-stage--scroll)))) {
+		height: auto;
+		min-height: auto;
 	}
 
 	/* Set anew on each, as it would otherwise be inherited by the pages of a layout deeper in. */

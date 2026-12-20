@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { DEMO, DOCS, open, reload } from './app';
+import { DEMO, DOCS, letDocsScroll, open, reload } from './app';
 
 /*
  * Glowing Ice and the browser's own back and forward animation. A swipe back on a phone or a
@@ -153,6 +153,26 @@ function keepsPlaces(snapshot = false) {
 		await settled(page, DOCS);
 		await back(page, DOCS);
 		expect(await topOf(page, DOCS)).toBe(1500);
+	});
+
+	test('a nested layout on a stage further out: to the top, and back to its place', async ({
+		page
+	}) => {
+		await open(page, '/demo/nilas');
+		await letDocsScroll(page);
+		await scrollStage(page, DOCS, 600);
+		await follow(page, DEMO, 'a[rel=next]', '');
+		expect(await topOf(page, DOCS)).toBe(0);
+		await scrollStage(page, DOCS, 100);
+		await back(page, DEMO);
+		await expect.poll(() => topOf(page, DOCS)).toBe(600);
+
+		// Unless the link says not to, as SvelteKit has it for the document.
+		await page.evaluate(() =>
+			document.querySelector('a[rel=next]')!.setAttribute('data-sveltekit-reset', 'false')
+		);
+		await follow(page, DEMO, 'a[rel=next]', '');
+		expect(await topOf(page, DOCS)).toBe(600);
 	});
 
 	test('back into the field: the field is in place when it comes on the stage', async ({

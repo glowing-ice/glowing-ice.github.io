@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DEMO, open, SITE } from './app';
+import { alone, DEMO, DOCS, letDocsScroll, open, SITE } from './app';
 
 /*
  * Pages on a document that scrolls, as in an app without `scroll`. The site is as tall as the
@@ -158,29 +158,42 @@ test.describe('On a document that scrolls', () => {
 		expect(await stop(3)).toEqual([0, -300, -1000]);
 	});
 
-	test('a page grows out of the tile where it was clicked, and shrinks back into it', async ({
-		page
-	}) => {
-		await open(page, '/demo');
-		await letScroll(page, DEMO_SCROLLS);
-		await page.getByRole('button', { name: 'Slow motion' }).evaluate((el) => el.click());
-		await scrollTo(page, Math.round((await tileOf(page))[1]) - 200);
-		const tile = await tileOf(page);
+	for (const { where, scroller, let: letIt } of [
+		{
+			where: 'where it was clicked',
+			scroller: 'html',
+			let: (page: Page) => letScroll(page, DEMO_SCROLLS)
+		},
+		{ where: 'on a stage further out that scrolls', scroller: DOCS, let: letDocsScroll }
+	]) {
+		test(`a page grows out of the tile ${where}, and shrinks back into it`, async ({ page }) => {
+			const scroll = (top: number) =>
+				page.evaluate(([el, top]) => (document.querySelector(el)!.scrollTop = top), [
+					scroller,
+					top
+				] as const);
+			await open(page, '/demo');
+			await letIt(page);
+			await page.getByRole('button', { name: 'Slow motion' }).evaluate((el) => el.click());
+			await scroll(Math.round((await tileOf(page))[1]) - 200);
+			const tile = await tileOf(page);
+			expect(tile[1]).toBeLessThan(300);
 
-		await follow(page, 'a[href="/demo/nilas"]');
-		expectOver(await smallEnd(page), tile);
-		await page.evaluate((stage) => {
-			for (const el of document.querySelectorAll(stage)) {
-				for (const box of [el, el.parentElement!]) {
-					for (const animation of box.getAnimations()) animation.finish();
+			await follow(page, 'a[href="/demo/nilas"]');
+			expectOver(await smallEnd(page), tile);
+			await page.evaluate((stage) => {
+				for (const el of document.querySelectorAll(stage)) {
+					for (const box of [el, el.parentElement!]) {
+						for (const animation of box.getAnimations()) animation.finish();
+					}
 				}
-			}
-		}, DEMO);
-		await alone(page, DEMO);
-		await scrollTo(page, 60);
+			}, DEMO);
+			await alone(page, DEMO);
+			await scroll(60);
 
-		await page.evaluate(() => history.back());
-		expectOver(await smallEnd(page), tile);
-		expect(await tileOf(page)).toEqual(tile);
-	});
+			await page.evaluate(() => history.back());
+			expectOver(await smallEnd(page), tile);
+			expect(await tileOf(page)).toEqual(tile);
+		});
+	}
 });

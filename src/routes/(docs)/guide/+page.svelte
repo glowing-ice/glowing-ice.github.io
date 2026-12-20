@@ -176,9 +176,16 @@
 			</li>
 			<li>
 				<strong>A fixed height holds the page too.</strong> In a layout with
-				<code>height: 100dvh</code>, a long page runs on over the footer. Use
+				<code>height: 100dvh</code>, a long page runs on over the footer, and an element in it can
+				come out shorter than the height you gave it. Use
 				<code>min-height: 100dvh</code>, or let each page
 				<a href={hrefOf('scroll')}>scroll on its own stage</a>.
+			</li>
+			<li>
+				<strong>A fixed bar can jump.</strong> Say a page has a bar with
+				<code>position: fixed; bottom: 0</code>. While a transition moves or blurs the page, the
+				browser puts the bar at the bottom of the page, not of the screen. Put such a bar in your
+				layout, outside <code>PageTransitions</code>.
 			</li>
 		</ul>
 		<p>

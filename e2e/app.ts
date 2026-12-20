@@ -23,6 +23,23 @@ export async function reload(page: Page) {
 	await page.reload({ waitUntil: 'networkidle' });
 }
 
+/**
+ * Lets the demo be as tall as its pages, which are made long, so it scrolls as a whole on the docs'
+ * stage, as a nested layout does when only an instance further out has `scroll`.
+ * The strip above them says what played, in one line or two, so it is held at one height: the browser
+ * would scroll the stage by the difference.
+ */
+export async function letDocsScroll(page: Page) {
+	await page.addStyleTag({
+		content: `
+			.demo, .demo-stage { flex: none !important; height: auto !important; overflow: visible !important }
+			.demo-stage .glowing-ice-stage { overflow: visible !important }
+			.strip { height: 10rem; overflow: hidden }
+			.field { padding-top: 900px !important }
+			.stage { min-height: 2000px !important }`
+	});
+}
+
 /** Waits for one page alone on a stage, standing still. */
 export async function alone(page: Page, stage: string) {
 	await expect(page.locator(stage)).toHaveCount(1);

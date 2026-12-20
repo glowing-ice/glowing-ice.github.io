@@ -22,6 +22,13 @@ You can style the elements around a page: `.glowing-ice`, `.glowing-ice-page` an
 `.glowing-ice-stage`. A page that goes out also has `.glowing-ice-page--leaving`, and `--gi-middle` is
 the point a page scales about. Any rule of yours wins over the component's own.
 
+With `scroll`, an element of a page keeps the height you give it. One with `height: 3000px` and a line of
+text in it used to be as short as the stage.
+
+A nested `PageTransitions` can now do without `scroll` when one further out has it. The stage further
+out goes to its top when a link changes the page in the nested layout, and back to its place with back
+and forward. It used to stay where it was.
+
 When you left a nested layout while one of its pages was still on its way out, that page jumped by as
 far as the document scrolled. It now stays where it was.
 

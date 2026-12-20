@@ -58,6 +58,12 @@
 			out passes it on, and so must the elements of your own layouts in between:
 			<code>height: 100%</code> on the nested layout's outermost element does it.
 		</p>
+		<p>
+			Or leave <code>scroll</code> off the nested one. The whole nested layout then scrolls on the
+			stage further out, its own bar and footer too. That stage goes to its top when a link changes
+			the page in there, and back and forward return it to where it was. A link with
+			<code>data-sveltekit-reset="false"</code> leaves it where it is.
+		</p>
 
 		<h2>Back and forward come back to where you were</h2>
 		<p>

@@ -57,6 +57,9 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - Use the `raw_` functions and `compose` for transitions, not the functions from `svelte/transition`. The
   Transitions page explains why. There are two exceptions: the Transitions page itself,
   which compares them, and the `TWO_BOXES` sample, which is for people who use Svelte's functions.
+- With `scroll` on an outer instance only, its stage scrolls when a deeper one changes the page. The
+  deeper one measures against that: `settle` has the outer ones scroll first, and `ahead` lets
+  `inPlace` try it out. `letDocsScroll` in `e2e/app.ts` makes the site's demo such a layout.
 - Every instance has the same elements and classes, so a rule for a class reaches the instances in
   nested layouts too, and what one sets on its elements is inherited there. That is why `--gi-middle`
   starts anew on each. The component's own CSS is in `:where`, so that an app's rule wins.

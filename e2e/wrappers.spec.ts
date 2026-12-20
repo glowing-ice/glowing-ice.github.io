@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DOCS, open, SITE } from './app';
+import { alone, DEMO, DOCS, letDocsScroll, open, SITE } from './app';
 
 /*
  * The elements `PageTransitions` puts around what a layout renders: a page, or another layout with
@@ -164,6 +164,56 @@ test.describe('The elements around a page', () => {
 		await follow(page, '.ice-mark');
 		await stop(page, SITE, 2);
 		close(await top(), atTop - 1000);
+	});
+
+	test('hold the page being left when a stage further out scrolls for the next', async ({
+		page
+	}) => {
+		await open(page, '/demo/nilas');
+		await letDocsScroll(page);
+		const nilas = await page.locator(DEMO).elementHandle();
+		const top = () =>
+			nilas!.evaluate((stage, docs) => {
+				let top = -document.querySelector(docs)!.scrollTop;
+				let up = stage as HTMLElement | null;
+				for (; up; up = up.offsetParent as HTMLElement | null) top += up.offsetTop;
+				return top;
+			}, DOCS);
+		await page.evaluate((docs) => (document.querySelector(docs)!.scrollTop = 600), DOCS);
+		const before = await top();
+		await follow(page, 'a[rel=next]');
+		await stop(page, DEMO, 2);
+		expect(await page.evaluate((docs) => document.querySelector(docs)!.scrollTop, DOCS)).toBe(0);
+		close(await top(), before);
+	});
+
+	test('let what is on a stage that scrolls be as tall as it asks to be', async ({ page }) => {
+		await open(page, '/guide');
+		const {
+			page: tall,
+			nested,
+			scrolls
+		} = await page.evaluate((docs) => {
+			const stage = document.querySelector<HTMLElement>(docs)!;
+			const put = (html: string) => {
+				stage.innerHTML = html;
+				return stage.lastElementChild as HTMLElement;
+			};
+			const long = '<div style="height: 3000px">A line</div>';
+			// A nested layout with no element of its own around it: an instance, then a footer.
+			const layout = (name: string) => `<div class="glowing-ice"><div class="glowing-ice-page">
+				<div class="glowing-ice-stage ${name}">${long}</div></div></div>
+				<footer style="flex: none; height: 40px"></footer>`;
+			return {
+				page: put(long).offsetHeight,
+				nested: put(layout('')).offsetTop,
+				scrolls: put(layout('glowing-ice-stage--scroll')).offsetTop + 40 - stage.clientHeight
+			};
+		}, DOCS);
+		expect(tall).toBe(3000);
+		expect(nested).toBe(3000);
+		// An instance in there with `scroll` takes what room there is, as it needs a height.
+		expect(scrolls).toBe(0);
 	});
 
 	test('scale a page about the middle of what is on screen, each at its own level', async ({
