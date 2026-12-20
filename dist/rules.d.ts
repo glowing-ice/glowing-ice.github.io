@@ -4,6 +4,19 @@
  * @typedef {'forward' | 'back'} Direction
  */
 /**
+ * The route ids of the app Glowing Ice is in, from the types SvelteKit generates for it.
+ * @typedef {import('$app/types').RouteId} RouteId
+ */
+/**
+ * The route ids of its layouts, which a `scope` is one of.
+ * @typedef {import('$app/types').LayoutParamsId} LayoutId
+ */
+/**
+ * The event a rule's hooks get, as Svelte sends it: `currentTarget` is the page's
+ * `.glowing-ice-stage` when it comes in, and the `.glowing-ice-page` around that when it goes out.
+ * @typedef {CustomEvent<null> & { currentTarget: EventTarget & HTMLElement }} StageEvent
+ */
+/**
  * What a rule is matched against: the navigation, with its direction worked out.
  * @typedef {object} Passage
  * @property {NavigationType} type How it started: 'link', 'goto', 'popstate' (back or forward), 'form'.
@@ -19,19 +32,30 @@
  * @property {Record<string, any>} [params]
  */
 /**
- * @typedef {object} Rule
+ * A rule, for an app with these route ids.
+ * @template {string} Id
+ * @typedef {object} RuleFor
  * @property {NavigationType | readonly NavigationType[]} [withType] Navigation types it is for.
  * @property {Direction} [direction] 'forward' or 'back'.
- * @property {string | readonly string[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
- * @property {string | readonly string[]} [toRouteId] Route ids it reaches.
+ * @property {Id | readonly Id[]} [fromRouteId] Route ids it leaves, as in `page.route.id`.
+ * @property {Id | readonly Id[]} [toRouteId] Route ids it reaches.
  * @property {(passage: Passage) => boolean} [when] Any other test: params, URLs, the time of day.
  * @property {TransitionSpec} [transition] Plays both ways: the new page in, the old page out.
  * @property {TransitionSpec} [intro] The new page's way in (overrides `transition`).
  * @property {TransitionSpec} [outro] The old page's way out (overrides `transition`).
- * @property {(event: Event) => void} [onintrostart] Called as the new page starts coming in.
- * @property {(event: Event) => void} [onintroend]
- * @property {(event: Event) => void} [onoutrostart] Called as the old page starts going out.
- * @property {(event: Event) => void} [onoutroend]
+ * @property {(event: StageEvent) => void} [onintrostart] Called as the new page starts coming in.
+ * @property {(event: StageEvent) => void} [onintroend]
+ * @property {(event: StageEvent) => void} [onoutrostart] Called as the old page starts going out.
+ * @property {(event: StageEvent) => void} [onoutroend]
+ */
+/**
+ * A rule for this app's routes. (Not a default for RuleFor's `Id`: the package's types would spell
+ * that out as this site's routes. See props.d.ts.)
+ * @typedef {RuleFor<RouteId>} Rule
+ */
+/**
+ * A rule for any app's routes, as in a package or a test.
+ * @typedef {RuleFor<string>} AnyRule
  */
 /**
  * The passage for a SvelteKit navigation (as given to `onNavigate`).
@@ -46,20 +70,20 @@ export function passageOf({ type, delta, from, to }: {
 }): Passage;
 /**
  * The first rule that matches the passage, if any.
- * @template {Rule} R
+ * @template {AnyRule} R
  * @param {readonly R[]} rules
  * @param {Passage} passage
  * @returns {R | undefined}
  */
-export function matchRule<R extends Rule>(rules: readonly R[], passage: Passage): R | undefined;
+export function matchRule<R extends AnyRule>(rules: readonly R[], passage: Passage): R | undefined;
 /**
  * Each condition the rule sets, checked against the passage, in order. A rule matches when
  * every one holds (a rule with none matches anything).
- * @param {Rule} rule
+ * @param {AnyRule} rule
  * @param {Passage} passage
  * @returns {Check[]}
  */
-export function checkRule(rule: Rule, passage: Passage): Check[];
+export function checkRule(rule: AnyRule, passage: Passage): Check[];
 /**
  * Whether a route id lies inside a scope: the scope's own route, or any route beneath it.
  * @param {string | null | undefined} routeId
@@ -69,6 +93,21 @@ export function within(routeId: string | null | undefined, scope: string): boole
 export type NavigationType = import("$app/navigation").NavigationType;
 export type NavigationTarget = import("$app/navigation").NavigationTarget;
 export type Direction = "forward" | "back";
+/**
+ * The route ids of the app Glowing Ice is in, from the types SvelteKit generates for it.
+ */
+export type RouteId = import("$app/types").RouteId;
+/**
+ * The route ids of its layouts, which a `scope` is one of.
+ */
+export type LayoutId = import("$app/types").LayoutParamsId;
+/**
+ * The event a rule's hooks get, as Svelte sends it: `currentTarget` is the page's
+ * `.glowing-ice-stage` when it comes in, and the `.glowing-ice-page` around that when it goes out.
+ */
+export type StageEvent = CustomEvent<null> & {
+    currentTarget: EventTarget & HTMLElement;
+};
 /**
  * What a rule is matched against: the navigation, with its direction worked out.
  */
@@ -103,7 +142,10 @@ export type TransitionSpec = {
     }) => any;
     params?: Record<string, any> | undefined;
 };
-export type Rule = {
+/**
+ * A rule, for an app with these route ids.
+ */
+export type RuleFor<Id extends string> = {
     /**
      * Navigation types it is for.
      */
@@ -115,11 +157,11 @@ export type Rule = {
     /**
      * Route ids it leaves, as in `page.route.id`.
      */
-    fromRouteId?: string | readonly string[] | undefined;
+    fromRouteId?: Id | readonly Id[] | undefined;
     /**
      * Route ids it reaches.
      */
-    toRouteId?: string | readonly string[] | undefined;
+    toRouteId?: Id | readonly Id[] | undefined;
     /**
      * Any other test: params, URLs, the time of day.
      */
@@ -139,14 +181,23 @@ export type Rule = {
     /**
      * Called as the new page starts coming in.
      */
-    onintrostart?: ((event: Event) => void) | undefined;
-    onintroend?: ((event: Event) => void) | undefined;
+    onintrostart?: ((event: StageEvent) => void) | undefined;
+    onintroend?: ((event: StageEvent) => void) | undefined;
     /**
      * Called as the old page starts going out.
      */
-    onoutrostart?: ((event: Event) => void) | undefined;
-    onoutroend?: ((event: Event) => void) | undefined;
+    onoutrostart?: ((event: StageEvent) => void) | undefined;
+    onoutroend?: ((event: StageEvent) => void) | undefined;
 };
+/**
+ * A rule for this app's routes. (Not a default for RuleFor's `Id`: the package's types would spell
+ * that out as this site's routes. See props.d.ts.)
+ */
+export type Rule = RuleFor<RouteId>;
+/**
+ * A rule for any app's routes, as in a package or a test.
+ */
+export type AnyRule = RuleFor<string>;
 /**
  * One of a rule's conditions, checked: `holds` is null when an earlier one failed first, so
  * it was never asked.

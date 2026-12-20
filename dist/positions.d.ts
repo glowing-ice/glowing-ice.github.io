@@ -5,7 +5,7 @@
 export function here(): string | null;
 /**
  * Notes how far down a page is, for the entry it is on.
- * @param {string} scope The Glowing Ice it is kept for.
+ * @param {string} scope The PageTransitions it is kept for.
  * @param {string} place The entry's key.
  * @param {number} y
  */
