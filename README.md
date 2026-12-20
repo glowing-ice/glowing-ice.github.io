@@ -112,12 +112,12 @@ git push origin package
 
 ### Release
 
-Set the version in `package.json`, date its section in `CHANGELOG.md` (`## 0.3.0 (2027-01-31)`), and
+Set the version in `package.json`, date its section in `CHANGELOG.md` (`## 0.4.0 (2027-01-31)`), and
 commit both to `main`. Then push the version's tag:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+git tag v0.4.0
+git push origin v0.4.0
 ```
 
 GitHub then tests and builds the package. It should publish it too, but npm refuses for now, and the
@@ -127,14 +127,14 @@ Until it's fixed, publish the package GitHub built yourself. npm asks you to con
 
 ```bash
 gh run list --workflow release.yml --limit 1 # shows the run's id
-gh run download <id> -n release -D /tmp/glowing-ice-0.3.0
-cd /tmp/glowing-ice-0.3.0
-npm publish ./glowing-ice-0.3.0.tgz
-gh release create v0.3.0 ./glowing-ice-0.3.0.tgz --title v0.3.0 --notes-file notes.md \
+gh run download <id> -n release -D /tmp/glowing-ice-0.4.0
+cd /tmp/glowing-ice-0.4.0
+npm publish ./glowing-ice-0.4.0.tgz
+gh release create v0.4.0 ./glowing-ice-0.4.0.tgz --title v0.4.0 --notes-file notes.md \
 	--verify-tag --repo glowing-ice/glowing-ice.github.io
 ```
 
-For a prerelease, such as `0.3.0-next.0`, add `--tag next` to `npm publish` and `--prerelease` to
+For a prerelease, such as `0.4.0-next.0`, add `--tag next` to `npm publish` and `--prerelease` to
 `gh release create`. Otherwise everyone who installs Glowing Ice gets the prerelease.
 
 ## Licence

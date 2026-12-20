@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0
+## 0.3.0 (2026-12-20)
 
 The page on show now stands in its layout like any other element. It used to be `position: absolute`,
 so in a layout without a fixed height `PageTransitions` was 0 px tall, and a footer after it landed on
@@ -20,7 +20,8 @@ set a `transform-origin` of its own. On a long page that used to be a point far 
 
 You can style the elements around a page: `.glowing-ice`, `.glowing-ice-page` and
 `.glowing-ice-stage`. A page that goes out also has `.glowing-ice-page--leaving`, and `--gi-middle` is
-the point a page scales about. Any rule of yours wins over the component's own.
+the point a page scales about. A rule of yours wins over the component's own, except for the place and
+size of a page that goes out.
 
 With `scroll`, an element of a page keeps the height you give it. One with `height: 3000px` and a line of
 text in it used to be as short as the stage.
