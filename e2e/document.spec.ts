@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DEMO, DOCS, letDocsScroll, open, SITE } from './app';
+import { alone, atSpeed, DEMO, DOCS, letDocsScroll, open, SITE, slowly } from './app';
 
 /*
  * Pages on a document that scrolls, as in an app without `scroll`. The site is as tall as the
@@ -43,7 +43,12 @@ async function watch(page: Page, stage: string, move: () => Promise<unknown>) {
 		};
 		look();
 	}, stage);
+	await slowly(page);
 	await move();
+	await page.waitForFunction(
+		() => (window as unknown as { seen: { tops: number[] } }).seen.tops.length > 0
+	);
+	await atSpeed(page);
 	const seen = await page.waitForFunction(() => {
 		const { seen } = window as unknown as { seen: { tops: number[]; done: boolean } };
 		return seen.done && seen.tops.length ? [...new Set(seen.tops)] : null;
@@ -150,6 +155,7 @@ test.describe('On a document that scrolls', () => {
 			return tops.jsonValue();
 		};
 
+		await slowly(page);
 		await follow(page, 'a[href="/guide"]');
 		expect(await stop(2)).toEqual([0, -700]);
 		await scrollTo(page, 300);

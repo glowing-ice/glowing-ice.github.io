@@ -40,6 +40,40 @@ export async function letDocsScroll(page: Page) {
 	});
 }
 
+/** Plays every transition on the page at this many times its speed, from now on. */
+async function pace(page: Page, rate: number) {
+	await page.evaluate((rate) => {
+		const paced = window as unknown as { rate?: number };
+		if (paced.rate === undefined) {
+			const { animate } = Element.prototype;
+			Element.prototype.animate = function (...how) {
+				const animation = animate.apply(this, how);
+				animation.playbackRate = paced.rate!;
+				return animation;
+			};
+		}
+		paced.rate = rate;
+		for (const animation of document.getAnimations()) animation.playbackRate = rate;
+	}, rate);
+}
+
+/**
+ * Slows transitions down, for a test that looks at one as it plays. Half a second can pass between
+ * two frames of a busy machine, and the moment to look at with it. Loading a page ends this.
+ */
+export const slowly = (page: Page) => pace(page, 0.05);
+
+/** Lets them go on at their own speed, once the test has looked. */
+export const atSpeed = (page: Page) => pace(page, 1);
+
+/** Ends them at once instead: breaking ice can take a busy machine a second for each frame. */
+export async function end(page: Page) {
+	await atSpeed(page);
+	await page.evaluate(() => {
+		for (const animation of document.getAnimations()) animation.finish();
+	});
+}
+
 /** Waits for one page alone on a stage, standing still. */
 export async function alone(page: Page, stage: string) {
 	await expect(page.locator(stage)).toHaveCount(1);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DEMO, DOCS, letDocsScroll, open, SITE } from './app';
+import { alone, DEMO, DOCS, letDocsScroll, open, SITE, slowly } from './app';
 
 /*
  * The elements `PageTransitions` puts around what a layout renders: a page, or another layout with
@@ -95,6 +95,7 @@ test.describe('The elements around a page', () => {
 		await addFooters(page);
 		await expectBelow(page);
 
+		await slowly(page);
 		await follow(page, 'a.ice-section[href="/rules"]');
 		await stop(page, DOCS, 2);
 		// Already while the old page leaves: it takes up no room.
@@ -114,6 +115,7 @@ test.describe('The elements around a page', () => {
 				});
 		const before = await sizeOf(0);
 
+		await slowly(page);
 		await follow(page, 'a.ice-section[href="/scroll"]');
 		await stop(page, DOCS, 2);
 		expect(await sizeOf(1)).toEqual(before);
@@ -154,6 +156,7 @@ test.describe('The elements around a page', () => {
 		const atTop = await top();
 
 		await page.evaluate(() => scrollTo(0, 700));
+		await slowly(page);
 		await follow(page, 'a.ice-section[href="/rules"]');
 		await stop(page, DOCS, 2);
 		close(await top(), atTop - 700);
@@ -161,6 +164,7 @@ test.describe('The elements around a page', () => {
 		// It goes up with the document, and then out with the docs around it.
 		await page.evaluate(() => scrollTo(0, 300));
 		close(await top(), atTop - 1000);
+		await slowly(page);
 		await follow(page, '.ice-mark');
 		await stop(page, SITE, 2);
 		close(await top(), atTop - 1000);
@@ -181,6 +185,7 @@ test.describe('The elements around a page', () => {
 			}, DOCS);
 		await page.evaluate((docs) => (document.querySelector(docs)!.scrollTop = 600), DOCS);
 		const before = await top();
+		await slowly(page);
 		await follow(page, 'a[rel=next]');
 		await stop(page, DEMO, 2);
 		expect(await page.evaluate((docs) => document.querySelector(docs)!.scrollTop, DOCS)).toBe(0);
@@ -232,6 +237,7 @@ test.describe('The elements around a page', () => {
 
 		await page.evaluate(() => scrollTo(0, 700));
 		const outer = await middleOf(SITE);
+		await slowly(page);
 		await follow(page, 'a.ice-section[href="/rules"]');
 		await stop(page, DOCS, 2);
 		const { arriving, leaving, height } = await page.evaluate((docs) => {
@@ -277,6 +283,7 @@ test.describe('The elements around a page', () => {
 			...(await page.evaluate(() => [innerWidth, innerHeight]))
 		]);
 
+		await slowly(page);
 		await follow(page, 'a.ice-section[href="/rules"]');
 		await stop(page, DOCS, 2);
 		expect(await shown.nth(1).evaluate(boxOf)).toEqual(before);

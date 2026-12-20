@@ -8,8 +8,11 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	workers: process.env.CI ? 1 : undefined,
+	// No test shares anything with another, so there is one for each core. More don't make it faster.
+	workers: process.env.CI ? '100%' : undefined,
 	reporter: [['list'], ['html', { open: 'never' }]],
+	// A busy machine can take seconds to draw what a test waits for. One that passes waits no longer.
+	expect: { timeout: 15_000 },
 	use: { baseURL: `http://localhost:${PORT}`, trace: 'on-first-retry' },
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },

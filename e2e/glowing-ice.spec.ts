@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { DEMO, DOCS, letDocsScroll, open, reload } from './app';
+import { DEMO, DOCS, letDocsScroll, open, reload, slowly } from './app';
 
 /*
  * Glowing Ice and the browser's own back and forward animation. A swipe back on a phone or a
@@ -19,6 +19,7 @@ async function backToGuide(page: Page) {
 	await expect(page).toHaveURL(RULES);
 	// Let the thaw finish, so only the Rules page stands on the docs' stage.
 	await expect(page.locator('.ice-stage .glowing-ice-stage')).toHaveCount(1);
+	await slowly(page);
 	await page.goBack();
 	// Polled every frame from the moment the Guide is back on the stage.
 	const arrival = await page.waitForFunction(() => {
