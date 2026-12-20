@@ -60,7 +60,8 @@ export default defineRules([
 - **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
   deepest instance whose layout holds both pages.
 - **Pages stand in your layout** as they would without Glowing Ice. A footer after `PageTransitions` is
-  below the page, in nested layouts too.
+  below the page, in nested layouts too. You can
+  [style the elements around a page](https://glowing-ice.github.io/guide#wrappers).
 - **The page you leave keeps its place** while it goes, however far down it was, and the next one
   starts at its top.
 - **A page can leave before it has arrived.** It leaves from where it is on screen and ends where its

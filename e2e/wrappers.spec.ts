@@ -166,6 +166,80 @@ test.describe('The elements around a page', () => {
 		close(await top(), atTop - 1000);
 	});
 
+	test('scale a page about the middle of what is on screen, each at its own level', async ({
+		page
+	}) => {
+		await open(page, '/');
+		await letGrow(page);
+		const middleOf = (stage: string) =>
+			page.locator(stage).evaluate((el) => getComputedStyle(el).getPropertyValue('--gi-middle'));
+		await follow(page, 'a[href="/guide"]');
+		await expect(page.locator(DOCS)).toHaveCount(1);
+		await alone(page, SITE);
+		expect(await middleOf(SITE)).toMatch(/px$/);
+		// The docs' page came in with the layout around it, which must not hand its own middle on.
+		expect(await middleOf(DOCS)).toBe('50%');
+
+		await page.evaluate(() => scrollTo(0, 700));
+		const outer = await middleOf(SITE);
+		await follow(page, 'a.ice-section[href="/rules"]');
+		await stop(page, DOCS, 2);
+		const { arriving, leaving, height } = await page.evaluate((docs) => {
+			/** Where an element starts on screen, and the point it scales about, without its transition. */
+			const at = (el: HTMLElement) => {
+				let top = -scrollY;
+				let up: HTMLElement | null = el;
+				for (; up; up = up.offsetParent as HTMLElement | null) top += up.offsetTop;
+				return { top, about: top + parseFloat(getComputedStyle(el).transformOrigin.split(' ')[1]) };
+			};
+			const [arriving, leaving] = document.querySelectorAll<HTMLElement>(docs);
+			return { arriving: at(arriving), leaving: at(leaving.parentElement!), height: innerHeight };
+		}, DOCS);
+		expect(leaving.top).toBeLessThan(0);
+		close(leaving.about, height / 2);
+		expect(arriving.top).toBeGreaterThan(0);
+		close(arriving.about, (arriving.top + height) / 2);
+		expect(await middleOf(SITE)).toBe(outer);
+	});
+
+	test('can be styled for one instance, and the page being left stays in place', async ({
+		page
+	}) => {
+		await open(page, '/guide');
+		await page.addStyleTag({
+			content: `
+				.ice-stage > .glowing-ice { padding: 20px }
+				.ice-stage > .glowing-ice > .glowing-ice-page { width: 80%; margin-inline: auto }
+				.glowing-ice-page--leaving { outline: 1px solid }
+				.glowing-ice-stage { transform-origin: 0 0 }`
+		});
+		const boxOf = (page: HTMLElement) => {
+			const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = page;
+			return [offsetLeft, offsetTop, offsetWidth, offsetHeight];
+		};
+		const shown = page.locator(DOCS).locator('..');
+		const before = await shown.evaluate(boxOf);
+		expect(before[0]).toBeGreaterThan(100);
+		expect(before[1]).toBe(20);
+		expect(await page.locator(SITE).locator('..').evaluate(boxOf)).toEqual([
+			0,
+			0,
+			...(await page.evaluate(() => [innerWidth, innerHeight]))
+		]);
+
+		await follow(page, 'a.ice-section[href="/rules"]');
+		await stop(page, DOCS, 2);
+		expect(await shown.nth(1).evaluate(boxOf)).toEqual(before);
+		expect(await shown.nth(0).evaluate(boxOf)).toEqual(before);
+		expect(
+			await shown.evaluateAll((pages) => pages.map((el) => getComputedStyle(el).outlineStyle))
+		).toEqual(['none', 'solid']);
+		// An app's own rule wins over the component's.
+		expect(await page.locator(SITE).evaluate((el) => getComputedStyle(el).transformOrigin)).toBe(
+			'0px 0px'
+		);
+	});
+
 	test('are as tall as the page again once the old one has gone', async ({ page }) => {
 		await open(page, '/guide');
 		await letGrow(page);

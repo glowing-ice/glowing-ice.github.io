@@ -17,7 +17,8 @@ import { expoOut } from 'svelte/easing';
  * Moves an element. It doesn't fade it, as Svelte's `fly` does: add `raw_fade` for that.
  * @param {Element} node
  * @param {{ delay?: number, duration?: number, easing?: (t: number) => number, x?: number | string, y?: number | string }} [params]
- *   `x` and `y` are in px, or a string with a unit: `'100%'` is the element's own width or height.
+ *   `x` and `y` are in px, or a string with a unit: `'100%'` is the element's own width or height,
+ *   which for a long page is several screens. `'120dvh'` takes it just off the screen.
  */
 export function raw_fly(node, { delay = 0, duration = 420, easing = expoOut, x, y } = {}) {
 	const { translate } = getComputedStyle(node);

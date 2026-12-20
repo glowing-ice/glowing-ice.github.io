@@ -7,13 +7,20 @@ so in a layout without a fixed height `PageTransitions` was 0 px tall, and a foo
 top of the page. Now the footer is below the page, in nested layouts too. Only the page that leaves
 is absolute, at the size it had.
 
-This can change how your app looks:
+This is a breaking change:
 
 - Without a fixed height, what comes after `PageTransitions` moves down, below the page. A
-  transition's `node` is then as tall as the whole page, so `raw_scale` shrinks a long page towards a
-  middle that may be off screen.
+  transition's `node` is then as tall as the whole page, so `raw_fly` with `y: '100%'`, which didn't
+  move the page at all, moves it by its whole height. `y: '120dvh'` takes it just off the screen.
 - With a fixed height, `PageTransitions` now leaves room for what stands beside it in a flex layout,
   such as a header or a sidebar. It used to be as large as the layout itself, and ran out of it.
+
+Pages scale and turn about the middle of what is on screen of them, with any transition that doesn't
+set a `transform-origin` of its own. On a long page that used to be a point far out of sight.
+
+You can style the elements around a page: `.glowing-ice`, `.glowing-ice-page` and
+`.glowing-ice-stage`. A page that goes out also has `.glowing-ice-page--leaving`, and `--gi-middle` is
+the point a page scales about. Any rule of yours wins over the component's own.
 
 When you left a nested layout while one of its pages was still on its way out, that page jumped by as
 far as the document scrolled. It now stays where it was.

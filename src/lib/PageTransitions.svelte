@@ -12,6 +12,9 @@
 	 * children may be a deeper layout with a PageTransitions of its own, so a fixed height has to
 	 * reach through this one to the stages that scroll in there.
 	 *
+	 * Apps may style these elements, by their classes and by `--gi-middle`, the middle of what is on
+	 * screen of a page, which it scales about. Every instance has the same ones.
+	 *
 	 * Each page stands in two boxes: it leaves by the outer one, and arrives on the inner one, its
 	 * stage. Svelte's transitions take an element as they find it for how it looks at rest. On one
 	 * box, a page told to leave while it still arrived would be taken half faded, or half across the
@@ -51,10 +54,10 @@
 
 	/**
 	 * A page on the stage: the rule it arrived by, and, once a newer page replaces it, the
-	 * rule it leaves by (the newer page's). Also its stage (`node`), its `size` as it was told to
-	 * leave, and, when it arrives by back or forward, how far down to scroll its stage. `swiped` and
+	 * rule it leaves by (the newer page's). Also its stage (`node`), where it `stood` as it was told
+	 * to leave, and, when it arrives by back or forward, how far down to scroll its stage. `swiped` and
 	 * `swipedAway`: it arrived, or left, by a swipe the browser animated, so it moves at once.
-	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, size?: { width: string, height: string }, restore?: number }} Entry
+	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, stood?: { left: string, top: string, width: string, height: string }, restore?: number }} Entry
 	 */
 
 	const SCOPES = Symbol.for('glowing-ice.scopes');
@@ -89,9 +92,9 @@
 	let box;
 
 	/**
-	 * Where that box was on screen as a page change began, and where SvelteKit will scroll the
-	 * window, if that is known. Kept until it has.
-	 * @type {{ left: number, top: number, scroll: { x: number, y: number } | null } | null}
+	 * Where that box was on screen as a page change began, with which page on show, and where
+	 * SvelteKit will scroll the window, if that is known. Kept until it has.
+	 * @type {{ left: number, top: number, shown: Entry, scroll: { x: number, y: number } | null } | null}
 	 */
 	let before = null;
 
@@ -169,7 +172,8 @@
 			const { left, top } = box.getBoundingClientRect();
 			// To where the page was, or to the top. Where a #hash is, its own transition decides:
 			// SvelteKit scrolls to it as it is drawn by then.
-			before = { left, top, scroll: to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 }) };
+			const scroll = to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 });
+			before = { left, top, shown: entry, scroll };
 		}
 
 		const key = here();
@@ -184,12 +188,14 @@
 		const rule = deeper ? undefined : matchRule(rules, passage);
 		pending = { path: to.url.pathname, swap: !deeper, rule, swiped: browserAnimated, restore };
 
-		// The page has the place to itself still. The used values: a rectangle would be as large as
-		// a transition draws it, and an offset is in whole pixels, which can break a line elsewhere.
+		// The page has the place to itself still. Its size is in used values: a rectangle would be as
+		// large as a transition draws it, and whole pixels could break a line elsewhere.
 		const shown = entry.node?.parentElement;
 		if (shown && !deeper) {
 			const { width, height } = getComputedStyle(shown);
-			entry.size = { width, height };
+			const [left, top] = [`${shown.offsetLeft}px`, `${shown.offsetTop}px`];
+			entry.stood = { left, top, width, height };
+			aim(shown);
 		}
 
 		if (debug) {
@@ -209,9 +215,24 @@
 
 	// SvelteKit has scrolled by now, and nothing is painted yet.
 	afterNavigate(() => {
-		if (before) hold(...moved(before));
+		if (before) {
+			hold(...moved(before));
+			// A page that was there already may be arriving still: its own navigation aimed it.
+			if (entry.node && entry !== before.shown) aim(entry.node);
+		}
 		before = null;
 	});
+
+	/**
+	 * Has a page scale and turn about the middle of what is on screen of it: that of a long page
+	 * can be far out of sight. A transition can still set a `transform-origin` of its own.
+	 * @param {HTMLElement} node
+	 */
+	function aim(node) {
+		const { top, bottom } = asArrived(node, () => node.getBoundingClientRect());
+		const [from, to] = [Math.max(top, 0), Math.min(bottom, innerHeight)];
+		if (from < to) node.style.setProperty('--gi-middle', `${(from + to) / 2 - top}px`);
+	}
 
 	/**
 	 * How far the box has moved on screen, the other way round.
@@ -262,8 +283,8 @@
 	}
 
 	/**
-	 * Lets a transition measure a page that leaves where it stands once it has arrived. It may be
-	 * arriving still, and it goes on arriving as it leaves, so that is where it will be.
+	 * Measures a page where it stands once it has arrived. One that leaves may be arriving still, and
+	 * it goes on arriving as it leaves, so that is where it will be.
 	 * @template T
 	 * @param {HTMLElement | undefined} stage
 	 * @param {() => T} measure
@@ -351,15 +372,9 @@
 	// The leaving page gives its place to the arriving one, before any transition measures them.
 	/** @param {HTMLElement} node @param {Entry} leaving @param {{ direction: 'in' | 'out' | 'both' }} options */
 	function leave(node, leaving, options) {
-		const { width, height } = leaving.size ?? { width: '100%', height: '100%' };
-		Object.assign(node.style, {
-			position: 'absolute',
-			left: '0',
-			top: '0',
-			width,
-			height,
-			zIndex: '0'
-		});
+		const stood = leaving.stood ?? { left: '0', top: '0', width: '100%', height: '100%' };
+		node.classList.add('glowing-ice-page--leaving');
+		Object.assign(node.style, { position: 'absolute', margin: '0', ...stood, zIndex: '0' });
 		return play(
 			node,
 			leaving.leaving?.outro ?? leaving.leaving?.transition,
@@ -397,10 +412,10 @@
 	 * Each of the three takes the height it is given, and is as tall as its page where it is given
 	 * none. `min-height: 0` lets it be shorter than its page: in a layout as tall as the window, a
 	 * stage that scrolls, here or in a layout deeper in, then gets what room there is.
+	 *
+	 * None of it has any specificity, so that a rule of the app's wins by naming a class.
 	 */
-	.glowing-ice,
-	.glowing-ice-page,
-	.glowing-ice-stage {
+	:global(:where(.glowing-ice, .glowing-ice-page, .glowing-ice-stage)) {
 		position: relative;
 		display: flex;
 		flex: auto;
@@ -408,16 +423,22 @@
 		min-height: 0;
 	}
 
-	.glowing-ice {
+	:global(:where(.glowing-ice)) {
 		flex: 1;
 		width: 100%;
 		min-width: 0;
 		height: 100%;
 	}
 
+	/* Set anew on each, as it would otherwise be inherited by the pages of a layout deeper in. */
+	:global(:where(.glowing-ice-page, .glowing-ice-stage)) {
+		--gi-middle: 50%;
+		transform-origin: 50% var(--gi-middle);
+	}
+
 	/* With `scroll`, each page scrolls on its own stage: the leaving page keeps its place
 	   while it goes, and the arriving page starts at its top. */
-	.glowing-ice-stage--scroll {
+	:global(:where(.glowing-ice-stage--scroll)) {
 		overflow: auto;
 	}
 </style>

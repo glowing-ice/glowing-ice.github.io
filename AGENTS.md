@@ -33,6 +33,9 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
   noted while that page was still alone. What the elements hold may be a nested layout, so each has to
   pass a fixed height on to the stages that scroll in there: that is what `min-height: 0` is for.
   `e2e/wrappers.spec.ts` gives the site footers at two levels to test this.
+- `.glowing-ice-page` must not be a stacking context while its page is on show: no `z-index`,
+  `isolation` or the like. The arriving stage's `z-index: 1` would then no longer count against the
+  leaving page's `0`, and the page would come in underneath it.
 - When a nested layout leaves as a whole, its instance must not `hold` its pages: the one around it
   moves them all.
 - Each page has two elements. The outer one, `.glowing-ice-page`, plays the way out. The inner one,
@@ -54,8 +57,12 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - Use the `raw_` functions and `compose` for transitions, not the functions from `svelte/transition`. The
   Transitions page explains why. There are two exceptions: the Transitions page itself,
   which compares them, and the `TWO_BOXES` sample, which is for people who use Svelte's functions.
-- What is public is what `index.js` and `transitions.js` export, the component's props, and the
-  `data-gi-grow-tile` and `data-gi-grow-stage` attributes.
+- Every instance has the same elements and classes, so a rule for a class reaches the instances in
+  nested layouts too, and what one sets on its elements is inherited there. That is why `--gi-middle`
+  starts anew on each. The component's own CSS is in `:where`, so that an app's rule wins.
+- What is public is what `index.js` and `transitions.js` export, the component's props, the
+  `data-gi-grow-tile` and `data-gi-grow-stage` attributes, the classes `.glowing-ice`,
+  `.glowing-ice-page`, `.glowing-ice-page--leaving` and `.glowing-ice-stage`, and `--gi-middle`.
 
 It is JavaScript with JSDoc types, not TypeScript. The types on npm are made from those comments, so
 they are documentation for users too.

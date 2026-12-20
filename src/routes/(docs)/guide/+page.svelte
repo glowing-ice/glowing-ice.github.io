@@ -11,9 +11,11 @@
 		INSTALL,
 		LAYOUT,
 		NESTED,
+		PAPER,
 		RAW,
 		RULES,
-		TWO_BOXES
+		TWO_BOXES,
+		WRAPPERS
 	} from '../samples.js';
 
 	const PROPS = [
@@ -50,12 +52,13 @@
 			name: 'raw_fly',
 			type: '{ x?, y? }',
 			about:
-				"Moves a page. Going out, it ends at the values you give. Coming in, it starts from them. x and y are in px, or a string with a unit: '100%' is the page's own width or height."
+				"Moves a page. Going out, it ends at the values you give. Coming in, it starts from them. x and y are in px, or a string with a unit. '100%' is the page's own width or height, which for a long page is several screens. '120dvh' takes it just off the screen, also on an iPhone, where the page shows behind Safari's toolbar too."
 		},
 		{
 			name: 'raw_scale',
 			type: '{ start? }',
-			about: 'Resizes a page, to or from start (0). 1 is its full size.'
+			about:
+				'Resizes a page, to or from start (0). 1 is its full size. It shrinks towards the middle of what is on screen of the page.'
 		},
 		{
 			name: 'raw_fade',
@@ -177,10 +180,42 @@
 				<code>min-height: 100dvh</code>, or let each page
 				<a href={hrefOf('scroll')}>scroll on its own stage</a>.
 			</li>
+		</ul>
+		<p>
+			Say the background is on <code>&lt;body&gt;</code>. There is only one of it, behind both
+			pages, so while they pass, the text of one shows through the other. Put the background on an
+			element of your own inside <code>PageTransitions</code>, and each page brings its own:
+		</p>
+		<Code file="src/routes/+layout.svelte" code={PAPER} />
+		<p>
+			Don't put it on <code>.glowing-ice-page</code>. That element stands still while its page comes
+			in, so the background would be there before the page.
+		</p>
+
+		<h2 id="wrappers">Style what it adds</h2>
+		<p>
+			You can style the three elements in your own CSS. Say each page scrolls on its stage, and on
+			an iPhone the last line ends up under the bar at the bottom of the screen. Give the stage some
+			room there:
+		</p>
+		<Code file="src/routes/+layout.svelte" code={WRAPPERS} />
+		<p>
+			Every <code>PageTransitions</code> has the same classes, in nested layouts too. A rule for
+			<code>.glowing-ice-stage</code> alone styles all of them, so the padding would be there once
+			for each layout, one inside the other. The rule above starts at this layout's own
+			<code>main</code> and goes down one element at a time, so it is for this one only.
+		</p>
+		<p>There are two more names to style by:</p>
+		<ul>
 			<li>
-				<strong>A transition gets the whole page.</strong> <code>raw_scale</code> shrinks a page
-				towards its middle, and the middle of a long page can be far below the screen. With
-				<code>scroll</code>, it is the middle of the stage.
+				<code>.glowing-ice-page--leaving</code> is on a <code>.glowing-ice-page</code> while its page
+				goes out.
+			</li>
+			<li>
+				<code>--gi-middle</code> is how far down a page the middle of what's on screen is. A page
+				scales about that point. To turn pages like a door, set
+				<code>transform-origin: left var(--gi-middle)</code> on both
+				<code>.glowing-ice-page</code> and <code>.glowing-ice-stage</code>.
 			</li>
 		</ul>
 

@@ -38,6 +38,31 @@ export const NESTED = `<!-- src/routes/docs/+layout.svelte -->
 	{@render children()}
 </PageTransitions>`;
 
+export const PAPER = `<PageTransitions {rules}>
+	<div class="paper">{@render children()}</div>
+</PageTransitions>
+
+<style>
+	.paper {
+		/* As tall as the stage, if the page is shorter. */
+		flex: auto;
+		background: ivory;
+	}
+</style>`;
+
+export const WRAPPERS = `<main>
+	<PageTransitions {rules} scroll>
+		{@render children()}
+	</PageTransitions>
+</main>
+
+<style>
+	/* Needs viewport-fit=cover in app.html. */
+	main > :global(.glowing-ice > .glowing-ice-page > .glowing-ice-stage) {
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+</style>`;
+
 export const BACK = `import { defineRules } from 'glowing-ice';
 import { compose, raw_fade, raw_fly } from 'glowing-ice/transitions';
 
