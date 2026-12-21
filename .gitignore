@@ -1,5 +1,5 @@
 node_modules
-/.svelte-kit
+.svelte-kit
 /build
 /dist
 /test-results

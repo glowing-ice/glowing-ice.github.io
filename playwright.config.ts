@@ -1,7 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// A port of its own, so a preview of another project is never tested by mistake.
+// Ports of their own, so a preview of another project is never tested by mistake.
 const PORT = 4180;
+
+/** Builds and serves the small app of `small-app.spec.ts`, which goes to the same ports. */
+const smallApp = (port: number, mode: 'production' | 'forks') => ({
+	command: `bunx vite build --mode ${mode} && bunx vite preview --mode ${mode} --port ${port} --strictPort`,
+	cwd: 'e2e/small-app',
+	url: `http://localhost:${port}`,
+	reuseExistingServer: false
+});
 
 export default defineConfig({
 	testDir: './e2e',
@@ -19,9 +27,13 @@ export default defineConfig({
 		{ name: 'webkit', use: { ...devices['Desktop Safari'] } },
 		{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }
 	],
-	webServer: {
-		command: `bun run build && bun run preview --port ${PORT} --strictPort`,
-		url: `http://localhost:${PORT}`,
-		reuseExistingServer: false
-	}
+	webServer: [
+		{
+			command: `bun run build && bun run preview --port ${PORT} --strictPort`,
+			url: `http://localhost:${PORT}`,
+			reuseExistingServer: false
+		},
+		smallApp(4181, 'production'),
+		smallApp(4182, 'forks')
+	]
 });

@@ -33,7 +33,8 @@
 		{
 			name: 'from, to',
 			type: 'NavigationTarget | null',
-			about: "SvelteKit's own: url, params and route.id. from is null on the first page."
+			about:
+				"SvelteKit's own: url, params and route.id. from is null on the first page, and to is always the page that arrives."
 		}
 	];
 
@@ -96,6 +97,11 @@
 			that leaves one out matches any route.
 		</p>
 		<Code code={ROUTE_IDS} />
+		<p>
+			Rules go by the page, not by the address. A shallow navigation, <code>goto</code> with
+			<code>shallow: true</code>, changes the address and leaves the page, so no rule is asked. When
+			Back returns to a page with such an address over it, <code>toRouteId</code> is that page's.
+		</p>
 
 		<h2>How it started</h2>
 		<p>

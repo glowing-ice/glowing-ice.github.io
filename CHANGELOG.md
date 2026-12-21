@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1
+
+Shallow navigations, which change the address and leave the page (`goto` with `shallow: true`), no longer
+get in the way:
+
+- Back or forward to a page that has a shallow address over it now plays a transition. It used to swap
+  the pages at once. The rule is chosen for the page that arrives, and `when` receives that page as `to`,
+  where SvelteKit's own `to` is the shallow address.
+- A shallow navigation no longer scrolls the page to its top. That happened in a nested layout, when
+  the `PageTransitions` further out has `scroll`.
+
+With SvelteKit's experimental `forkPreloads`, a link that was hovered first now plays its transition. It
+used to swap the pages at once.
+
 ## 0.3.0 (2026-12-20)
 
 The page on show now stands in its layout like any other element. It used to be `position: absolute`,
