@@ -36,7 +36,8 @@
  * @property {Direction} direction 'back' for a browser back (a popstate with a negative delta), else 'forward'.
  * @property {number} [delta] For a popstate, how many history entries it moved (-1 is one back).
  * @property {NavigationTarget | null} from Where it leaves: `url`, `params` and `route.id`.
- * @property {NavigationTarget | null} to Where it arrives.
+ * @property {NavigationTarget | null} to Where it arrives, always the page itself. When back or forward
+ * leads to a page with a shallow address over it, SvelteKit's own `to` is that address.
  */
 
 /**

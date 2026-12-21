@@ -21,6 +21,11 @@
 	 * screen, and would end off by as much. The box it leaves by is always at rest, so it goes on
 	 * from where it is seen to where its rule says.
 	 *
+	 * SvelteKit may render a page before anyone opens it: with its `forkPreloads`, as soon as a link
+	 * is hovered. So rendering changes nothing about the page on show, and decides nothing. A page has
+	 * its rule from the navigation that brings it (`decide`), and is the one on show once it stands on
+	 * its stage (`stand`).
+	 *
 	 * Nesting: a PageTransitions inside a deeper layout passes its layout's route id as `scope`.
 	 * The instances above it then leave navigations inside that layout to it, so one
 	 * navigation is animated once, by the deepest instance whose layout stays on screen.
@@ -35,7 +40,7 @@
 	 * do they after a swipe back or forward that the browser has animated itself (it slides the
 	 * pages for you), so the move isn't played twice.
 	 */
-	import { getContext, setContext } from 'svelte';
+	import { getContext, setContext, untrack } from 'svelte';
 	import { on } from 'svelte/events';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, onNavigate, snapshot } from '$app/navigation';
@@ -52,12 +57,15 @@
 	/** @type {import('./props.js').Props} */
 	let { children, rules = [], scope, scroll = false, debug = false } = $props();
 
+	/** @typedef {Parameters<Parameters<typeof onNavigate>[0]>[0]} Navigation */
+
 	/**
-	 * A page on the stage: the rule it arrived by, and, once a newer page replaces it, the
-	 * rule it leaves by (the newer page's). Also its stage (`node`), where it `stood` as it was told
-	 * to leave, and, when it arrives by back or forward, how far down to scroll its stage. `swiped` and
-	 * `swipedAway`: it arrived, or left, by a swipe the browser animated, so it moves at once.
-	 * @typedef {{ id: number, path: string, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, stood?: { left: string, top: string, width: string, height: string }, restore?: number }} Entry
+	 * A page on the stage, by its `path` and route id: the rule it arrived by, and, once a newer page
+	 * replaces it, the rule it leaves by (the newer page's). Also its stage (`node`), where it `stood`
+	 * as it was told to leave, and, when it arrives by back or forward, how far down to scroll its
+	 * stage. `swiped` and `swipedAway`: it arrived, or left, by a swipe the browser animated, so it
+	 * moves at once.
+	 * @typedef {{ id: number, path: string, route: string | null, rule?: Rule, leaving?: Rule, swiped?: boolean, swipedAway?: boolean, node?: HTMLElement, stood?: { left: string, top: string, width: string, height: string }, restore?: number }} Entry
 	 */
 
 	const SCOPES = Symbol.for('glowing-ice.scopes');
@@ -87,12 +95,24 @@
 	const around = getContext(STAGES);
 	setContext(STAGES, { settle, ahead });
 
-	/** @type {Entry} */
-	let entry = { id: 0, path: page.url.pathname };
+	/**
+	 * The page on show.
+	 * @type {Entry}
+	 */
+	let entry = { id: 0, path: page.url.pathname, route: page.route.id };
 
-	/** What the coming page change will be, decided before it lands. */
-	/** @type {{ path: string, swap: boolean, rule?: Rule, swiped: boolean, restore?: number } | null} */
-	let pending = null;
+	/**
+	 * The page that has been rendered to come after it, perhaps for a link that is only hovered.
+	 * @type {Entry | null}
+	 */
+	let next = null;
+
+	/**
+	 * The page change under way, from `onNavigate` to `afterNavigate`. Once that is decided, also the
+	 * `path` of the page it brings, whether a `deeper` instance plays it, and if not, by which `rule`.
+	 * @type {{ navigation: Navigation, swiped: boolean, restore?: number, path?: string, deeper?: boolean, rule?: Rule } | null}
+	 */
+	let change = null;
 
 	/** The box the pages stand in. */
 	/** @type {HTMLElement} */
@@ -173,64 +193,108 @@
 		const browserAnimated = swiped && navigation.type === 'popstate';
 		swiped = false;
 		before = null;
-		const { from, to } = navigation;
-		if (!to || to.url.pathname === from?.url.pathname) return;
+		change = null;
+		const { from, to, type, shallow } = navigation;
+		if (!to) return;
+		// A shallow navigation changes the address and leaves the page. Only back and forward can bring
+		// another one, with the shallow address over it. `to` is that address then, so which page it is
+		// shows as it arrives.
+		const unknown = shallow && type === 'popstate';
+		if (!unknown && (shallow || to.url.pathname === from?.url.pathname)) return;
 
-		// When the layout this one is in leaves too, the PageTransitions around it moves them both.
-		if (!scope || within(to.route.id, scope)) {
-			const { left, top } = box.getBoundingClientRect();
-			// To where the page was, or to the top. Where a #hash is, its own transition decides:
-			// SvelteKit scrolls to it as it is drawn by then.
-			const scroll = to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 });
-			before = { left, top, shown: entry, scroll };
-		}
+		const { left, top } = box.getBoundingClientRect();
+		// To where the page was, or to the top. Where a #hash is, its own transition decides:
+		// SvelteKit scrolls to it as it is drawn by then.
+		before = {
+			left,
+			top,
+			shown: entry,
+			scroll: to.scroll ?? (to.url.hash ? null : { x: 0, y: 0 })
+		};
 
 		const key = here();
-		const back = scroll && navigation.type === 'popstate' && key;
+		const back = scroll && type === 'popstate' && key;
 		const restore = back ? recall(scope ?? '/', key) : undefined;
-
-		// A deeper PageTransitions whose layout holds both ends animates this one itself.
-		const deeper = below.some(
-			(claim) => within(from?.route.id, claim) && within(to.route.id, claim)
-		);
-		// The page changes on this one's stage, which stays. SvelteKit would scroll a document to the
-		// top then, or back to where it was, so the stage goes there too. A #hash it scrolls to itself.
-		if (before && deeper && scroll) {
-			if (navigation.type === 'popstate') before.down = restore;
-			else if (!to.url.hash && !staysPut(navigation)) before.down = 0;
-		}
-		const passage = passageOf(navigation);
-		const rule = deeper ? undefined : matchRule(rules, passage);
-		pending = { path: to.url.pathname, swap: !deeper, rule, swiped: browserAnimated, restore };
+		change = { navigation, swiped: browserAnimated, restore };
+		if (!unknown) decide();
 
 		// The page has the place to itself still. Its size is in used values: a rectangle would be as
 		// large as a transition draws it, and whole pixels could break a line elsewhere.
 		const shown = entry.node?.parentElement;
-		if (shown && !deeper) {
+		if (shown && !change.deeper) {
 			const { width, height } = getComputedStyle(shown);
 			const [left, top] = [`${shown.offsetLeft}px`, `${shown.offsetTop}px`];
 			entry.stood = { left, top, width, height };
 			aim(shown);
 		}
+	});
+
+	/**
+	 * Decides how the page change under way is played, and by which instance: as SvelteKit announces
+	 * it, or once its page is there, if that alone tells which page it is.
+	 */
+	function decide() {
+		if (!change || change.path !== undefined) return;
+		const { navigation, restore, swiped } = change;
+		const { from, shallow, type } = navigation;
+		const { url, params, route } = page;
+		const to = /** @type {import('./rules.js').NavigationTarget} */ (
+			shallow ? { ...navigation.to, url, params, route } : navigation.to
+		);
+		change.path = to.url.pathname;
+		// Back or forward was shallow, and stays on the page after all.
+		if (change.path === from?.url.pathname) return;
+
+		// When the layout this one is in leaves too, the PageTransitions around it moves them both.
+		if (scope && !within(to.route.id, scope)) before = null;
+
+		change.deeper = isDeeper(from?.route.id, to.route.id);
+		// The page changes on this one's stage, which stays. SvelteKit would scroll a document to the
+		// top then, or back to where it was, so the stage goes there too. A #hash it scrolls to itself.
+		if (before && change.deeper && scroll) {
+			if (type === 'popstate') before.down = restore;
+			else if (!to.url.hash && !staysPut(navigation)) before.down = 0;
+		}
+		const passage = passageOf({ ...navigation, to });
+		change.rule = change.deeper ? undefined : matchRule(rules, passage);
 
 		if (debug) {
-			const route = `${from?.route.id ?? '(none)'} → ${to.route.id}`;
 			// A warning, as Vite passes those on to the terminal when a coding agent runs the dev
 			// server, and passes no plain log on.
 			console.warn(
 				`[glowing-ice ${scope ?? '/'}]`,
 				passage.type,
 				passage.direction,
-				route,
-				deeper ? 'left to a deeper instance' : (rule ?? 'no rule'),
-				browserAnimated ? '(swiped: the browser animated it, so it swaps at once)' : ''
+				`${from?.route.id ?? '(none)'} → ${to.route.id}`,
+				change.deeper ? 'left to a deeper instance' : (change.rule ?? 'no rule'),
+				swiped ? '(swiped: the browser animated it, so it swaps at once)' : ''
 			);
 		}
-	});
+	}
+
+	/**
+	 * What was decided for the page that is there now. Nothing, if the navigation under way is for
+	 * another page: SvelteKit can still show one whose navigation was overtaken by the next.
+	 */
+	function decided() {
+		return untrack(() => {
+			decide();
+			return change?.path === page.url.pathname ? change : null;
+		});
+	}
+
+	/**
+	 * Whether a deeper PageTransitions, whose layout holds both routes, plays the way between them.
+	 * @param {string | null | undefined} from
+	 * @param {string | null} to
+	 */
+	function isDeeper(from, to) {
+		return below.some((claim) => within(from, claim) && within(to, claim));
+	}
 
 	/**
 	 * Whether the link followed says to leave the scroll alone, as SvelteKit reads it.
-	 * @param {Parameters<Parameters<typeof onNavigate>[0]>[0]} navigation
+	 * @param {Navigation} navigation
 	 */
 	function staysPut(navigation) {
 		const link = navigation.type === 'link' ? navigation.event.target : null;
@@ -238,7 +302,13 @@
 		return said && said.getAttribute('data-sveltekit-reset') === 'false';
 	}
 
-	afterNavigate(settle);
+	afterNavigate(() => {
+		settle();
+		change = null;
+		// A deeper instance may have changed the page on this one's stage.
+		entry.path = page.url.pathname;
+		entry.route = page.route.id;
+	});
 
 	/**
 	 * Puts the pages in their places. SvelteKit has scrolled by now, and nothing is painted yet. The
@@ -247,6 +317,7 @@
 	 */
 	function settle() {
 		around?.settle();
+		decide();
 		if (!before) return;
 		const { shown, down } = before;
 		if (entry.node && down !== undefined) entry.node.scrollTop = down;
@@ -262,6 +333,7 @@
 	 */
 	function ahead() {
 		const back = around?.ahead();
+		decide();
 		const { node } = entry;
 		const down = before?.down;
 		if (!node || down === undefined) return () => back?.();
@@ -355,32 +427,21 @@
 		}
 	}
 
-	// The page change itself: a new entry swaps the stage, unless a deeper instance has it.
+	// The page change itself: a new entry swaps the stage, unless a deeper instance has it. It may be
+	// asked for more than once, and for a page that never comes, so a page gets one entry, and nothing
+	// else changes here.
+	let made = 0;
 	const current = $derived.by(() => {
 		const path = page.url.pathname;
-		if (path === entry.path) return entry;
-
-		const next = pending?.path === path ? pending : null;
-		pending = null;
-		if (next && !next.swap) {
-			entry.path = path;
-			return entry;
-		}
-
-		entry.leaving = next?.rule;
-		entry.swipedAway = next?.swiped;
-		entry = {
-			id: entry.id + 1,
-			path,
-			rule: next?.rule,
-			swiped: next?.swiped,
-			restore: next?.restore
-		};
-		return entry;
+		const route = page.route.id;
+		if (path === entry.path || isDeeper(entry.route, route)) return entry;
+		if (next?.path !== path) next = { id: ++made, path, route };
+		return next;
 	});
 
 	/**
-	 * Keeps each page's stage, and on back or forward scrolls it to where the page was left.
+	 * Has a page be the one on show, now that it is in the document. Keeps its stage, and on back or
+	 * forward scrolls it to where the page was left.
 	 * The first page an instance shows goes back too, by its entry: after a reload, or when
 	 * the instance comes back with its layout.
 	 * @param {Entry} stage
@@ -389,6 +450,10 @@
 	function stand(stage) {
 		return (node) => {
 			stage.node = node;
+			if (stage === next) {
+				stage.restore = decided()?.restore;
+				[entry, next] = [stage, null];
+			}
 			if (!scroll) return;
 			const key = stage.id === 0 ? here() : null;
 			const y = stage.restore ?? (key ? recall(scope ?? '/', key) : undefined);
@@ -417,6 +482,9 @@
 	// around a stage has no order of its own till it leaves, so the stage's counts among the pages.
 	/** @param {HTMLElement} node @param {Entry} arriving @param {{ direction: 'in' | 'out' | 'both' }} options */
 	function arrive(node, arriving, options) {
+		const change = decided();
+		arriving.rule = change?.rule;
+		arriving.swiped = change?.swiped;
 		node.style.zIndex = '1';
 		return play(node, arriving.rule?.intro ?? arriving.rule?.transition, arriving.swiped, options);
 	}
@@ -424,6 +492,9 @@
 	// The leaving page gives its place to the arriving one, before any transition measures them.
 	/** @param {HTMLElement} node @param {Entry} leaving @param {{ direction: 'in' | 'out' | 'both' }} options */
 	function leave(node, leaving, options) {
+		const change = decided();
+		leaving.leaving = change?.rule;
+		leaving.swipedAway = change?.swiped;
 		const stood = leaving.stood ?? { left: '0', top: '0', width: '100%', height: '100%' };
 		node.classList.add('glowing-ice-page--leaving');
 		Object.assign(node.style, { position: 'absolute', margin: '0', ...stood, zIndex: '0' });

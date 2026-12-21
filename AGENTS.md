@@ -43,6 +43,11 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
   would jump or end in the wrong place, because Svelte's transitions measure the element when they
   start. `e2e/interrupted.spec.ts` tests this. It also tests that Svelte keeps playing the way in
   while the page leaves, which Svelte doesn't document.
+- Rendering a page changes nothing about the one on show, and decides nothing: with SvelteKit's
+  `forkPreloads` a page is rendered when its link is hovered, and may never open. A page has its rule from
+  `decide`, and is the one on show from `stand`, which runs once it is in the document.
+- Back and forward to a page with a shallow address over it give `onNavigate` that address as `to`. Which
+  page comes shows only when it is there, so `decide` waits for it then.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.
 - `define.js` is `defineRules`, which does nothing but carry types. `bun run check` tests them, on
   the `@ts-expect-error` lines in `define.spec.js`, so a change there needs both `check` and a look
@@ -73,7 +78,9 @@ they are documentation for users too.
 ## Tests
 
 - What needs no page goes in a `*.spec.js` beside its file. What measures or draws one goes in `e2e`:
-  `grow.spec.ts` on pages of its own, the rest on the site.
+  `grow.spec.ts` on pages of its own, `small-app.spec.ts` on a small app, the rest on the site.
+- `e2e/small-app` is for navigations the site has none of. It is built twice, with and without
+  `forkPreloads`, and imports the library as `#lib`, like the site.
 - Open pages with `open()` from `e2e/app.ts`, never a bare `page.goto`. The site is static, so a link
   can be clicked before the app has started; the next page then loads whole, with no transition.
 - Read what a transition plays from its animation's keyframes, as `demo.spec.ts` does, not from a
