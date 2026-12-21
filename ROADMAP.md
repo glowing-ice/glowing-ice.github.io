@@ -32,6 +32,22 @@ What comes next, in order. What would be awkward to change once people depend on
 6. **Rules that compose.** Lists already do: `[...docsRules, ...rules]`. What is missing is one
    condition shared by several rules, and a passage and its way back made together. Both make plain
    rules, so the matcher and the checker need not know of them.
+7. **Prepare the next page before it is opened.** To explore, not decided. The `snap_gl_` transitions
+   play shaders on pictures of the two pages, and the pictures are taken after the click: a wait of
+   0.1 to 0.4 seconds on a fast Mac, longest in WebKit. On hover SvelteKit already loads a page's
+   code and data. Could its picture be taken then too, a pre-snap?
+   - It can, with SvelteKit's experimental `forkPreloads`, which renders the page on hover, outside the
+     document. In a trial a copy of it, laid out in an invisible box, gave the same picture as the page
+     after the click, in all three browsers. Without the flag there is no page to take a picture of.
+   - The picture has to match what opens: the same size of window, scroll position, theme and data.
+     When it doesn't, it is taken again after the click, as now.
+   - Most links hovered are never clicked, so the work must not slow the page being read: taking the
+     picture held up drawing for 45 to 72 ms. The new page's script runs on hover too, though its
+     `$effect` and `onMount` wait for the click.
+   - Simpler steps to measure first: a picture of the page being left, taken on hover, and pictures
+     kept of pages already visited, for the way back.
+   - A picture is one case. A transition could prepare anything else it needs, such as a shader, so
+     the question is also whether a transition gets a step of its own before the navigation.
 
 ## Decided against
 
