@@ -43,8 +43,19 @@
 /**
  * A Svelte transition (fade, fly, scale, blur, slide, or your own) and its parameters.
  * @typedef {object} TransitionSpec
- * @property {(node: HTMLElement, params: any, options: { direction: 'in' | 'out' | 'both' }) => any} function
+ * @property {((node: HTMLElement, params: any, options: { direction: 'in' | 'out' | 'both' }) => any) & { prepare?: Prepare }} function
  * @property {Record<string, any>} [params]
+ */
+
+/**
+ * What a transition function can do before its page is opened. SvelteKit's `forkPreloads` renders a
+ * page as soon as its link is hovered, and `prepare` is then called with the stage of that page, which
+ * is not in the document yet and may never be, and the stage of the page on show.
+ * @callback Prepare
+ * @param {HTMLElement} coming
+ * @param {HTMLElement} shown
+ * @param {any} params
+ * @returns {unknown}
  */
 
 /**

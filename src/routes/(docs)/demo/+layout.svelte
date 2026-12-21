@@ -24,7 +24,7 @@
 	// The spike: which shader plays, if any, and how long its pictures took to take.
 	/** @type {keyof typeof SHADERS | ''} */
 	let shader = $state('');
-	/** @type {{ old: number, new: number, all: number } | null} */
+	/** @type {{ old: number, new: number, all: number, ready: { old: boolean, new: boolean } } | null} */
 	let took = $state(null);
 	$effect(() =>
 		on(window, 'snap-gl', (event) => {
@@ -121,7 +121,8 @@
 		<label class="spike">
 			{#if shader && took}
 				<span data-took>
-					pictures: {Math.round(took.old)} + {Math.round(took.new)} ms, {Math.round(took.all)} in all
+					pictures: {took.ready.old ? 'ready' : `${Math.round(took.old)} ms`} +
+					{took.ready.new ? 'ready' : `${Math.round(took.new)} ms`}, {Math.round(took.all)} ms in all
 				</span>
 			{/if}
 			Shader
@@ -275,6 +276,8 @@
 
 	.said {
 		grid-area: said;
+		/* As tall for a line in the smaller type, or the pages below would move by the difference. */
+		min-height: calc(1.45em + 1.125rem);
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.125rem 1rem;

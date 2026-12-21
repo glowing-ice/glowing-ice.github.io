@@ -46,6 +46,8 @@ Before a change is done: lint, check, unit and e2e. `check` covers `src` only, n
 - Rendering a page changes nothing about the one on show, and decides nothing: with SvelteKit's
   `forkPreloads` a page is rendered when its link is hovered, and may never open. A page has its rule from
   `decide`, and is the one on show from `stand`, which runs once it is in the document.
+- A transition function may have a `prepare`, for a page whose link is only hovered (`getReady`). Rules are
+  asked about such a page only if one of them has it, as `when` may not expect that.
 - Back and forward to a page with a shallow address over it give `onNavigate` that address as `to`. Which
   page comes shows only when it is there, so `decide` waits for it then.
 - `rules.js` is pure. Conditions are asked in order, `when` last, and only if the rest hold.

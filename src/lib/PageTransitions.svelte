@@ -40,7 +40,7 @@
 	 * do they after a swipe back or forward that the browser has animated itself (it slides the
 	 * pages for you), so the move isn't played twice.
 	 */
-	import { getContext, setContext, untrack } from 'svelte';
+	import { createRawSnippet, getContext, setContext, untrack } from 'svelte';
 	import { on } from 'svelte/events';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, onNavigate, snapshot } from '$app/navigation';
@@ -427,6 +427,37 @@
 		}
 	}
 
+	// With `forkPreloads`, a page's link has only been hovered when the page is rendered, and its rule's
+	// transition can get ready for it (`prepare`). A raw snippet's `setup` is what runs then with an
+	// element to go by: attachments and effects wait for the page to be opened. The element goes at once.
+	const rendered = createRawSnippet(() => ({
+		render: () => '<i hidden></i>',
+		setup: (mark) => {
+			const stage = mark.parentElement;
+			mark.remove();
+			if (stage && !change) untrack(() => getReady(stage));
+		}
+	}));
+
+	/**
+	 * Has the transition get ready that a link to a page would play. No rule is asked if none has a
+	 * transition that can, as `when` may not expect to be asked about a navigation that never comes.
+	 * @param {HTMLElement} stage The stage of that page.
+	 */
+	function getReady(stage) {
+		if (reducedMotion.current || !rules.some((rule) => rule?.transition?.function.prepare)) return;
+		const target = () => ({ url: page.url, params: page.params, route: page.route });
+		const to = /** @type {import('./rules.js').NavigationTarget} */ (target());
+		const coming = next;
+		// All of the page is there by then, and what `page` says is of the page on show again.
+		setTimeout(() => {
+			if (change || next !== coming || !entry.node) return;
+			const from = /** @type {import('./rules.js').NavigationTarget} */ (target());
+			const spec = matchRule(rules, { type: 'link', direction: 'forward', from, to })?.transition;
+			spec?.function.prepare?.(stage, entry.node, spec.params ?? {});
+		});
+	}
+
 	// The page change itself: a new entry swaps the stage, unless a deeper instance has it. It may be
 	// asked for more than once, and for a page that never comes, so a page gets one entry, and nothing
 	// else changes here.
@@ -525,6 +556,7 @@
 				onintroend={(event) => stage.rule?.onintroend?.(event)}
 			>
 				{@render children()}
+				{#if stage.id}{@render rendered()}{/if}
 			</div>
 		</div>
 	{/each}

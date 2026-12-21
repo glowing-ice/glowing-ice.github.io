@@ -13,6 +13,7 @@
 
 	const rules = PAGES.map((id) => ({
 		toRouteId: id,
+		when: () => Boolean(log.push(`asks about ${id}`)),
 		transition: fade,
 		onintrostart: () => log.push(`plays ${id}`),
 		onoutrostart: () => log.push(`leaves for ${id}`)

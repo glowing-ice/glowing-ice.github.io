@@ -12,6 +12,7 @@ import { Viewfinder } from './gl-transitions/Viewfinder.js';
 import { Wormhole } from './gl-transitions/Wormhole.js';
 import { painter } from './painter.js';
 import { pictureOf } from './pictures.js';
+import { density, onScreen, preSnap, takenBefore } from './pre-snap.js';
 
 /*
  * A spike: shaders from https://gl-transitions.com, played on pictures of the two pages.
@@ -19,7 +20,8 @@ import { pictureOf } from './pictures.js';
  * `snap_gl` makes a page transition of a shader. `pictures.js` takes a picture of the page that
  * leaves and of the one that arrives, and `painter.js` plays the shader between them, on a canvas
  * over both. Till the pictures are there the old page stays on show, and once the shader has played
- * the new one takes its place.
+ * the new one takes its place. With SvelteKit's `forkPreloads`, `pre-snap.js` has both pictures ready by
+ * the click, if the link was hovered first.
  */
 
 /**
@@ -33,7 +35,7 @@ let next = null;
 /** The show that decides whether a page is seen, by the box around the page. @type {WeakMap<HTMLElement, Show>} */
 const shownBy = new WeakMap();
 
-const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+const drawn = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
 /** One passage from a page to another. Its pages are the `.glowing-ice-page` elements. */
 class Show {
@@ -76,23 +78,21 @@ class Show {
 			throw new Error("both pages of a PageTransitions have to play it, as a rule's `transition`");
 		}
 
-		const around = box.getBoundingClientRect();
-		const left = Math.max(around.left, 0);
-		const top = Math.max(around.top, 0);
-		const width = Math.min(around.right, innerWidth) - left;
-		const height = Math.min(around.bottom, innerHeight) - top;
-		if (width <= 0 || height <= 0) throw new Error('the pages are out of sight');
-		const dpr = Math.min(devicePixelRatio, 2);
+		const frame = onScreen(box.getBoundingClientRect());
+		if (!frame) throw new Error('the pages are out of sight');
+		const { left, top, width, height } = frame;
+		const dpr = density();
+		const stageOf = (/** @type {HTMLElement} */ page) =>
+			/** @type {HTMLElement} */ (page.querySelector('.glowing-ice-stage'));
 
-		/** What is on screen of a page. @param {HTMLElement} page */
-		const picture = (page) => {
-			const stage = /** @type {HTMLElement} */ (page.querySelector('.glowing-ice-stage'));
-			return pictureOf(stage, { left, top, width, height }, dpr);
-		};
 		const start = performance.now();
-		const old = await picture(from);
+		const [oldReady, newReady] = await Promise.all([
+			takenBefore(stageOf(from), frame),
+			takenBefore(stageOf(to), frame)
+		]);
+		const old = oldReady ?? (await pictureOf(stageOf(from), frame, dpr));
 		const between = performance.now();
-		const fresh = await picture(to);
+		const fresh = newReady ?? (await pictureOf(stageOf(to), frame, dpr));
 		const end = performance.now();
 		if (this.state !== 'waiting') return;
 
@@ -115,15 +115,17 @@ class Show {
 		document.body.append(canvas);
 		this.canvas = canvas;
 		// The first drawing takes a while, and an animation's clock wouldn't wait for it.
-		await frame();
-		await frame();
+		await drawn();
+		await drawn();
 		if (this.state !== 'waiting') return;
 		this.state = 'playing';
 		this.see(from, false);
 		this.see(to, false);
 		this.release();
 
-		const took = { old: between - start, new: end - between, all: performance.now() - start };
+		const all = performance.now() - start;
+		const ready = { old: Boolean(oldReady), new: Boolean(newReady) };
+		const took = { old: between - start, new: end - between, all, ready };
 		dispatchEvent(new CustomEvent('snap-gl', { detail: took }));
 	}
 
@@ -209,7 +211,7 @@ export function snap_gl(shader, pace = sineInOut) {
 			};
 		};
 	};
-	return Object.assign(play, { bothPages: /** @type {const} */ (true) });
+	return Object.assign(play, { bothPages: /** @type {const} */ (true), prepare: preSnap });
 }
 
 /** A soft-edged circle opens from the middle, on the new page. */
