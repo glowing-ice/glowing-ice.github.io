@@ -59,6 +59,8 @@ export default defineRules([
   app's own, and a transition's `params` against its function.
 - **`scope`** lets a nested layout run its own rules: each navigation is played once, by the
   deepest instance whose layout holds both pages.
+- **Shallow navigations** (`goto` with `shallow: true`) play nothing, as the page stays. Back to a page
+  with a shallow address over it plays the rule for that page.
 - **Pages stand in your layout** as they would without Glowing Ice. A footer after `PageTransitions` is
   below the page, in nested layouts too. You can
   [style the elements around a page](https://glowing-ice.github.io/guide#wrappers).
