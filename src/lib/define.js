@@ -57,6 +57,14 @@
  */
 
 /**
+ * A transition for one of the two pages. One marked `bothPages` has to be the rule's `transition`.
+ * @template Play
+ * @typedef {SpecFor<Play> & (Play extends { bothPages: true }
+ *   ? { function: "Both pages have to play it: make it the rule's `transition`" }
+ *   : unknown)} HalfFor
+ */
+
+/**
  * Where a navigation leaves or arrives, when the rule names the route ids it may be.
  * @template Ids
  * @typedef {(Ids extends readonly (infer Id)[] ? Id : Ids) extends infer Id
@@ -103,8 +111,8 @@
  *       transition?: SpecFor<Transition[K]>,
  *       when?: (passage: PassageFor<Nth<From, K>, Nth<To, K>>) => boolean
  *     } }
- *   & { [K in keyof Intro]: Own & { intro?: SpecFor<Intro[K]> } }
- *   & { [K in keyof Outro]: Own & { outro?: SpecFor<Outro[K]> } }
+ *   & { [K in keyof Intro]: Own & { intro?: HalfFor<Intro[K]> } }
+ *   & { [K in keyof Outro]: Own & { outro?: HalfFor<Outro[K]> } }
  * ) | readonly []) => Defined<List>}
  */
 export const defineRules = (rules) => /** @type {any} */ (rules);

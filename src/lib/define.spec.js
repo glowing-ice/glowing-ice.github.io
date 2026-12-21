@@ -69,6 +69,18 @@ describe('the types of defineRules', () => {
 		defineRules([{ transition: { function: needs } }]);
 	});
 
+	it('take a transition that needs both pages for both, not for one', () => {
+		const both = Object.assign(
+			(/** @type {Element} */ _, /** @type {{ duration?: number }} */ params = {}) => params,
+			{ bothPages: /** @type {const} */ (true) }
+		);
+		defineRules([{ transition: { function: both, params: { duration: 300 } } }]);
+		// @ts-expect-error only the page that arrives
+		defineRules([{ intro: { function: both, params: { duration: 300 } } }]);
+		// @ts-expect-error only the page that leaves
+		defineRules([{ intro: { function: fly }, outro: { function: both } }]);
+	});
+
 	it('give `when` the ends its rule names, and only those', () => {
 		defineRules([
 			{ direction: 'back' },

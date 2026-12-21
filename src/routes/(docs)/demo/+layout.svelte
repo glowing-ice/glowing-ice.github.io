@@ -6,11 +6,12 @@
 	 * out.
 	 */
 	import { afterNavigate } from '$app/navigation';
+	import { on } from 'svelte/events';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { PageTransitions, passageOf, within } from '#lib';
 	import { DOCS } from '../place.js';
 	import { soundBy } from '../sounds.svelte.js';
-	import demoRules, { DEMO, SLOW, STAGE } from './demoRules.js';
+	import demoRules, { DEMO, SHADERS, shaded, SLOW, STAGE } from './demoRules.js';
 	import { live } from './live.svelte.js';
 	import { STAGES } from './stages.js';
 
@@ -19,6 +20,18 @@
 	$effect(() => soundBy(demoRules));
 
 	let slow = $state(false);
+
+	// The spike: which shader plays, if any, and how long its pictures took to take.
+	/** @type {keyof typeof SHADERS | ''} */
+	let shader = $state('');
+	/** @type {{ old: number, new: number, all: number } | null} */
+	let took = $state(null);
+	$effect(() =>
+		on(window, 'snap-gl', (event) => {
+			took = /** @type {CustomEvent} */ (event).detail;
+		})
+	);
+	const rules = $derived(shader ? shaded(shader, slow) : slow ? SLOW : demoRules);
 	const reducedMotion = new MediaQuery('prefers-reduced-motion: reduce');
 
 	/**
@@ -89,7 +102,7 @@
 				Opened directly, so nothing has passed yet. Open a form of ice.
 			{:else if arrival.by === 'demo'}
 				<span class="said-line">{arrival.line}</span>
-				{#if live.rule}<span class="said-how">
+				{#if live.rule && !shader}<span class="said-how">
 						{demoRules.find((rule) => rule.name === live.rule)?.how}
 					</span>{/if}
 			{:else if arrival.by === 'docs'}
@@ -104,10 +117,23 @@
 				</span>
 			{/if}
 		</p>
+
+		<label class="spike">
+			{#if shader && took}
+				<span data-took>
+					pictures: {Math.round(took.old)} + {Math.round(took.new)} ms, {Math.round(took.all)} in all
+				</span>
+			{/if}
+			Shader
+			<select bind:value={shader}>
+				<option value="">none</option>
+				{#each Object.keys(SHADERS) as name (name)}<option>{name}</option>{/each}
+			</select>
+		</label>
 	</section>
 
 	<div class="demo-stage">
-		<PageTransitions rules={slow ? SLOW : demoRules} scope={DEMO} scroll>
+		<PageTransitions {rules} scope={DEMO} scroll>
 			{@render children()}
 		</PageTransitions>
 	</div>
@@ -128,6 +154,7 @@
 	 * played lit, with a line that runs for as long as it plays; what passed, below.
 	 */
 	.strip {
+		position: relative;
 		display: grid;
 		grid-template-areas: 'rail slow' 'said said';
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -256,6 +283,22 @@
 		font-size: 0.875rem;
 		line-height: 1.45;
 		text-wrap: pretty;
+	}
+
+	/* Out of the flow, so that the strip is as tall as without it. */
+	.spike {
+		position: absolute;
+		right: var(--gi-edge);
+		bottom: 0.375rem;
+		color: var(--gi-deep-dim);
+		font-size: 0.8125rem;
+	}
+
+	.spike select {
+		border: 0.0625rem solid var(--gi-deep-dim);
+		background: var(--gi-deep);
+		color: var(--gi-deep-ink);
+		font: inherit;
 	}
 
 	.said-line {
