@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.1
+## 0.3.1 (2026-12-24)
 
 Shallow navigations, which change the address and leave the page (`goto` with `shallow: true`), no longer
 get in the way:

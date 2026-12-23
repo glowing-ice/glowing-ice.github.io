@@ -1,6 +1,6 @@
 {
 	"name": "glowing-ice",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "Page transitions for SvelteKit, chosen by rules",
 	"license": "MIT",
 	"author": "Andriy Tyurnikov (https://andriytyurnikov.me)",
