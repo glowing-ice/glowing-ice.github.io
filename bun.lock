@@ -12,7 +12,7 @@
         "@sveltejs/kit": "^3.5.3",
         "@sveltejs/package": "^3.0.3",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
-        "@zumer/snapdom": "^3.11.0",
+        "@zumer/snapdom": "^3.11.1",
         "cuelume-svelte": "^1.2.0",
         "eslint": "^10.17.0",
         "eslint-config-prettier": "^10.2.0",
@@ -152,7 +152,7 @@
 
     "@vitest/spy": ["@vitest/spy@5.1.2", "", {}, "sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA=="],
 
-    "@zumer/snapdom": ["@zumer/snapdom@3.11.0", "", {}, "sha512-bB7eaG15KSAh5fanmUvwHIAedxJKIRol1AbnNzecoJpUKD1j9pZGqwBS3w4+BMGh7z4iv1kEFxLpWRwuVBFw1A=="],
+    "@zumer/snapdom": ["@zumer/snapdom@3.11.1", "", {}, "sha512-/IcJZ8kaY7cxIz9rUZJY8owekn5I9RE/Dmq7qKMUfG9sNovKIwkNPLb+mGIJE40LXwJnEPCibOExya6HJMAPWQ=="],
 
     "acorn": ["acorn@8.19.2", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="],
 
