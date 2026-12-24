@@ -13,7 +13,7 @@ const noted = (page: Page) =>
 /** The same, but the rules alone, once the page called `name` stands there by itself. */
 async function played(page: Page, name: string) {
 	await expect(page.locator('h1')).toHaveText([name]);
-	return (await noted(page)).filter((note) => !note.startsWith('renders'));
+	return (await noted(page)).filter((note) => /^(plays|leaves)/.test(note));
 }
 
 const link = (page: Page, name: string) => page.getByRole('link', { name, exact: true });
@@ -116,7 +116,7 @@ for (const [build, port] of [
 test.describe('a link hovered first, with forkPreloads', () => {
 	test.use({ baseURL: 'http://localhost:4182' });
 
-	/** Hovers a link, until SvelteKit has rendered its page, out of sight. */
+	/** Hovers a link, until SvelteKit has rendered its page, out of sight. No rule is asked about it. */
 	async function hover(page: Page, name: string) {
 		await noted(page);
 		await link(page, name).hover();

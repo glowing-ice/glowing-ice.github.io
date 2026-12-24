@@ -32,6 +32,19 @@ What comes next, in order. What would be awkward to change once people depend on
 6. **Rules that compose.** Lists already do: `[...docsRules, ...rules]`. What is missing is one
    condition shared by several rules, and a passage and its way back made together. Both make plain
    rules, so the matcher and the checker need not know of them.
+7. **Prepare the next page before it is opened.** Built for the `snap_gl_` transitions, on their branch,
+   and not decided for a release. They play shaders on pictures of the two pages. With SvelteKit's
+   experimental `forkPreloads`, which renders a page when its link is hovered, both pictures can be
+   ready by the click (`pre-snap.js`): the shader then starts after 60 to 90 ms, not 180 to 320 ms.
+   - The way in is general: a transition function may have a `prepare`, which gets the stage of the page
+     that may come. The name and the arguments would be public, so they need deciding first.
+   - A picture that no longer matches is taken again after the click, as before: after a scroll, a
+     resize, or a change of the page. Pages with a canvas, a video, a frame or a custom element are
+     never pictured early, as their HTML doesn't say all of how they look.
+   - Hovering holds up drawing for 50 to 100 ms, for links that may never be clicked. The pictures could
+     wait until the browser is idle, or be taken in parts.
+   - Touch screens have no hover, and SvelteKit without `forkPreloads` has no page to picture early.
+     Pictures kept of pages already visited could help both, on the way back.
 
 ## Decided against
 
