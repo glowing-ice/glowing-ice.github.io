@@ -94,7 +94,8 @@ test("in the demo, the rule that plays says how: a step back falls, by a link's 
 	const step = async (key: string, name: string) => {
 		const { sweeps } = await audio(page);
 		await page.keyboard.press(key);
-		await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+		// Stepping back at once, the page of that name may still be leaving as it arrives again.
+		await expect(page.getByRole('heading', { level: 1, name }).last()).toBeVisible();
 		await expect.poll(async () => (await audio(page)).sweeps.length).toBeGreaterThan(sweeps.length);
 		const [from, to] = (await audio(page)).sweeps[sweeps.length];
 		return to > from ? 'rises' : 'falls';

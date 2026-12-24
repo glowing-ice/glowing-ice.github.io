@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { alone, DEMO, DOCS, open } from './app';
+import { alone, DEMO, DOCS, open, slowly } from './app';
 
 /*
  * The demo's rules, played: each picks its own transition for the page coming in and the page
@@ -100,6 +100,17 @@ test.describe("The demo's rules", () => {
 		expect(backward.arriving.first.translate).toContain('-100%');
 		expect(backward.leaving.last.translate).toMatch(/(^|[^-])30%/);
 		await expect(played(page)).toHaveText('Backward');
+	});
+
+	test('an arrow key steps from the page that arrives, not from the one that leaves', async ({
+		page
+	}) => {
+		await open(page, '/demo/nilas');
+		await slowly(page);
+		await page.keyboard.press('ArrowRight');
+		await expect(page.getByRole('heading', { level: 1, name: 'Pancake' })).toBeVisible();
+		await page.keyboard.press('ArrowLeft');
+		await expect(page).toHaveURL(/\/demo\/nilas$/);
 	});
 
 	test('with less motion, pages swap at once, and the rules still match', async ({ page }) => {

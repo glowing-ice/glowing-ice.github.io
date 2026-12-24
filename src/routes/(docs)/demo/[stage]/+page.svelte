@@ -5,6 +5,7 @@
 	 * next and previous forms.
 	 */
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import IceArt from '../../IceArt.svelte';
 	import { hrefOf } from '../../place.js';
 	import { STAGES } from '../stages.js';
@@ -21,6 +22,8 @@
 	/** @param {KeyboardEvent} event */
 	function step(event) {
 		if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+		// During a transition the page that leaves is still here, and would hear the key first.
+		if (page.params.stage !== stage.slug) return;
 		const target = /** @type {HTMLElement} */ (event.target);
 		if (target.closest('input, textarea, select, [contenteditable]')) return;
 		const to = event.key === 'ArrowRight' ? next : event.key === 'ArrowLeft' ? previous : null;
