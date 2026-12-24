@@ -1,6 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO, end, open, slowly } from './app';
 
+// GitHub's machines have no WebGL in Firefox, so there these run in the other two only. Run them in
+// Firefox on your own: `bun run test:e2e snap-gl --project=firefox`.
+test.skip(
+	({ browserName }) => Boolean(process.env.CI) && browserName === 'firefox',
+	'no WebGL in Firefox on GitHub'
+);
+
 // The spike's shaders, on pictures of the demo's pages (src/lib/snap-gl.js).
 const SHADERS = [
 	'BigPixels',
