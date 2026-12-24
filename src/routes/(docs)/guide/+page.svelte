@@ -374,7 +374,11 @@
 			</li>
 			<li>
 				The page on its way out is inert while it goes, so it can't be clicked or focused by
-				mistake.
+				mistake. It still hears keys through <code>&lt;svelte:window onkeydown&gt;</code>, though,
+				and hears them before the new page does. If your pages have such keys, begin the handler
+				with a check that its page is still the current one, such as
+				<code>if (page.params.slug !== data.slug) return</code>, with <code>page</code> from
+				<code>$app/state</code>.
 			</li>
 			<li>
 				Focus and announcements stay SvelteKit's: after a navigation, focus returns to the top of
